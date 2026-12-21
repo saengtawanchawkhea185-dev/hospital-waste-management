@@ -222,6 +222,10 @@
     .light-theme textarea::placeholder {
       color: #94a3b8 !important;
     }
+    html.dark select option {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
     .light-theme select option {
       background-color: #ffffff !important;
       color: #0f172a !important;
@@ -1584,16 +1588,47 @@
               </div>
             </div>
 
-            <!-- MANUAL ENTRY FORM (CLEAN, SPACIOUS, WITH SHIFT SELECTOR) -->
+            <!-- 2570 EXPANSION FORECAST & AUTO-AVERAGE STRIP -->
+            <div class="mb-4 p-3 rounded-2xl bg-gradient-to-r from-indigo-950/50 via-slate-900/90 to-emerald-950/40 border border-indigo-800/40 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-[11px]">
+              <div class="flex items-start sm:items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-hospital text-sm"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-100 flex items-center gap-1.5 flex-wrap">
+                    <span>เกณฑ์พยากรณ์อัตโนมัติ ปี 2570+ (เปิดตึกใหม่ OPD 5 ชั้น & ตึกสนับสนุน 8 ชั้น)</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                          x-text="expansion2570Settings.enabled ? `เพิ่มพิเศษ +${expansion2570Settings.otherBoostPct}% ถึง +${expansion2570Settings.opd5BoostPct}% (เฉลี่ย +${get2570ForecastSummary().effectiveGenExtraPct.toFixed(1)}%)` : 'ปิดส่วนเพิ่มพิเศษปี 2570'"></span>
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">
+                    คำนวณอัตโนมัติครบ <strong class="text-sky-300" x-text="`${get2570ForecastSummary().deptCount} แผนก`"></strong>
+                    • ขยะทั่วไปเฉลี่ยปี 70: <strong class="text-blue-300 font-mono" x-text="`${formatNumber(get2570ForecastSummary().gen2570Daily, 1)} กก./วัน (~${formatNumber(get2570ForecastSummary().gen2570Monthly, 0)} กก./เดือน)`"></strong>
+                    • ขยะอินทรีย์เฉลี่ยปี 70: <strong class="text-emerald-300 font-mono" x-text="`${formatNumber(get2570ForecastSummary().org2570Daily, 1)} กก./วัน (~${formatNumber(get2570ForecastSummary().org2570Monthly, 0)} กก./เดือน)`"></strong>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                <button type="button" @click="addNewDepartmentWithBaselinePrompt(true)" class="px-2.5 py-1.5 bg-sky-600/90 hover:bg-sky-500 text-white rounded-xl text-[11px] font-semibold transition flex items-center gap-1 shadow-sm">
+                  <i class="fa-solid fa-building-circle-arrow-right text-[10px]"></i>
+                  <span>+ เพิ่มแผนกใหม่</span>
+                </button>
+                <button type="button" @click="addNewRecorderPrompt(genWasteForm, 'recorded_by')" class="px-2.5 py-1.5 bg-teal-600/90 hover:bg-teal-500 text-white rounded-xl text-[11px] font-semibold transition flex items-center gap-1 shadow-sm">
+                  <i class="fa-solid fa-user-plus text-[10px]"></i>
+                  <span>+ เพิ่มผู้บันทึก</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- MANUAL ENTRY FORM (CLEAN, SPACIOUS, WITH SHIFT, DEPT, RECORDER & AUTO-AVERAGE) -->
             <form @submit.prevent="saveGeneralWaste()" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
               <div>
                 <div class="flex items-center justify-between mb-1.5">
                   <label class="block text-[11px] sm:text-xs font-semibold text-slate-400">ปี พ.ศ.</label>
-                  <button type="button" @click="addNewYearPrompt().then(y => { if (y) genWasteForm.year = y; })" class="text-[10px] text-emerald-400 hover:text-emerald-300 transition flex items-center gap-0.5" title="เพิ่มปี พ.ศ. ใหม่">
+                  <button type="button" @click="addNewYearPrompt().then(y => { if (y) { genWasteForm.year = y; if (!genWasteForm.id && genWasteForm.department_id) onGenWasteDeptSelected(); } })" class="text-[10px] text-emerald-400 hover:text-emerald-300 transition flex items-center gap-0.5" title="เพิ่มปี พ.ศ. ใหม่">
                     <i class="fa-solid fa-plus-circle text-[9px]"></i> <span>เพิ่มปี</span>
                   </button>
                 </div>
-                <select x-model="genWasteForm.year" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <select x-model="genWasteForm.year" @change="if (!genWasteForm.id && genWasteForm.department_id) onGenWasteDeptSelected()" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <template x-for="y in years">
                     <option :value="y" x-text="y"></option>
                   </template>
@@ -1609,36 +1644,89 @@
               </div>
               <div>
                 <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1.5">วันที่รับขยะ</label>
-                <input type="date" x-model="genWasteForm.waste_date" @change="syncDateToYearMonth(genWasteForm, 'waste_date')" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="date" x-model="genWasteForm.waste_date" @change="syncDateToYearMonth(genWasteForm, 'waste_date'); if (!genWasteForm.id && genWasteForm.department_id) onGenWasteDeptSelected();" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </div>
               <div>
                 <label class="block text-[11px] sm:text-xs font-semibold text-amber-300 mb-1.5 flex items-center justify-between">
                   <span>รอบเวลาบันทึก</span>
                   <span class="text-[10px] text-slate-400 font-normal">วันละ 2 รอบ</span>
                 </label>
-                <select x-model="genWasteForm.shift" @change="genWasteForm.recorded_time = genWasteForm.shift === 'morning' ? '09:30' : '14:00'; onGenWasteDeptSelected();" class="w-full text-xs bg-slate-950/80 border border-amber-800/60 rounded-xl px-3 py-2.5 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
+                <select x-model="genWasteForm.shift" @change="genWasteForm.recorded_time = genWasteForm.shift === 'morning' ? '09:30' : '14:00'; if (!genWasteForm.id) onGenWasteDeptSelected();" class="w-full text-xs bg-slate-950/80 border border-amber-800/60 rounded-xl px-3 py-2.5 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
                   <option value="morning">☀️ รอบเช้า (08.00 - 12.00 น.)</option>
                   <option value="afternoon">🌤️ รอบบ่าย (13.00 - 16.00 น.)</option>
                 </select>
               </div>
+
+              <!-- แผนก/หน่วยงาน พร้อมปุ่มเพิ่มแผนกใหม่ -->
               <div class="sm:col-span-2 md:col-span-2">
-                <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1.5">แผนก/หน่วยงาน</label>
+                <div class="flex items-center justify-between mb-1.5 gap-1">
+                  <label class="text-[11px] sm:text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                    <span>แผนก/หน่วยงาน</span>
+                    <span class="text-[10px] font-semibold text-sky-400 bg-sky-500/15 border border-sky-500/30 px-1.5 py-0.5 rounded-md" x-text="`${refDepartments.length} แผนก`"></span>
+                  </label>
+                  <button type="button" @click="addNewDepartmentWithBaselinePrompt(true)" class="text-[10px] text-sky-400 hover:text-sky-300 transition flex items-center gap-0.5 font-semibold" title="เพิ่มแผนก/หน่วยงานใหม่ (เช่น ตึกใหม่ OPD 5 ชั้น หรือ ตึกสนับสนุน 8 ชั้น)">
+                    <i class="fa-solid fa-plus-circle text-[9px]"></i>
+                    <span>เพิ่มแผนกใหม่</span>
+                  </button>
+                </div>
                 <select x-model="genWasteForm.department_id" @change="onGenWasteDeptSelected()" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="">-- กรุณาเลือกแผนก --</option>
                   <template x-for="dept in refDepartments" :key="dept.id">
-                    <option :value="dept.id" x-text="dept.department_name"></option>
+                    <option :value="dept.id" x-text="dept.department_name" :selected="String(genWasteForm.department_id) === String(dept.id)"></option>
                   </template>
                 </select>
               </div>
+
+              <!-- ทั่วไป (กก.) -->
               <div>
-                <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1.5">ทั่วไป (กก.)</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-[11px] sm:text-xs font-semibold text-slate-400">ทั่วไป (กก.)</label>
+                  <button type="button" x-show="genWasteForm.department_id" @click="onGenWasteDeptSelected(true)" class="text-[10px] text-amber-400 hover:text-amber-300 transition flex items-center gap-0.5" title="คำนวณค่าน้ำหนักเฉลี่ยอัตโนมัติตามเกณฑ์ปีที่เลือก" x-cloak>
+                    <i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
+                    <span>เฉลี่ยอัตโนมัติ</span>
+                  </button>
+                </div>
                 <input type="number" inputmode="decimal" step="0.01" min="0" x-model.number="genWasteForm.general_kg" placeholder="0.00" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-right font-medium">
               </div>
+
+              <!-- อินทรีย์ (กก.) -->
               <div>
-                <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1.5">อินทรีย์ (กก.)</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-[11px] sm:text-xs font-semibold text-slate-400">อินทรีย์ (กก.)</label>
+                  <span x-show="parseInt(genWasteForm.year, 10) >= 2570 && expansion2570Settings.enabled" class="text-[10px] text-emerald-400 font-semibold" x-cloak>ปี 70 (+1-3%)</span>
+                </div>
                 <input type="number" inputmode="decimal" step="0.01" min="0" x-model.number="genWasteForm.organic_kg" placeholder="0.00" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-right font-medium">
               </div>
-              <div class="sm:col-span-2 md:col-span-4 flex flex-col sm:flex-row justify-end gap-2.5 sm:gap-3 mt-2">
+
+              <!-- ผู้บันทึก (ดรอปดาวน์ + เพิ่มชื่อผู้บันทึกในอนาคต) -->
+              <div class="sm:col-span-2 md:col-span-2">
+                <div class="flex items-center justify-between mb-1.5 gap-1">
+                  <label class="text-[11px] sm:text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-check text-teal-400 text-[11px]"></i>
+                    <span>ชื่อผู้บันทึก</span>
+                    <span class="text-[10px] font-semibold text-teal-400 bg-teal-500/15 border border-teal-500/30 px-1.5 py-0.5 rounded-md" x-text="`${recorderNames.length} รายชื่อ`"></span>
+                  </label>
+                  <button x-show="isAdmin()" type="button" @click="showManageRecordersModal = true" class="text-[10px] text-slate-400 hover:text-teal-300 transition flex items-center gap-1" title="แก้ไขหรือลบรายชื่อผู้บันทึก (เฉพาะ Admin)" x-cloak>
+                    <i class="fa-solid fa-sliders text-[9px]"></i>
+                    <span>จัดการรายชื่อ</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select x-model="genWasteForm.recorded_by" class="flex-1 min-w-0 text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium">
+                    <option value="">-- เลือกผู้บันทึก (อัตโนมัติตามแผนก) --</option>
+                    <template x-for="rName in getRecorderOptions(genWasteForm.recorded_by)" :key="rName">
+                      <option :value="rName" x-text="recorderNames.includes(rName) ? rName : `${rName} (ชื่อเดิม)`" :selected="genWasteForm.recorded_by === rName"></option>
+                    </template>
+                  </select>
+                  <button type="button" @click="addNewRecorderPrompt(genWasteForm, 'recorded_by')" class="shrink-0 bg-teal-600 hover:bg-teal-500 active:scale-95 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition shadow-sm flex items-center gap-1 whitespace-nowrap" title="เพิ่มชื่อผู้บันทึกใหม่">
+                    <i class="fa-solid fa-user-plus text-[11px]"></i>
+                    <span>เพิ่มชื่อ</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ปุ่มล้างฟอร์ม & บันทึก -->
+              <div class="sm:col-span-2 md:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-end justify-end gap-2.5 sm:gap-3">
                 <button type="button" @click="resetGenWasteForm()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition text-center" x-text="genWasteForm.id ? 'ยกเลิกแก้ไข' : 'ล้างฟอร์ม'">ล้างฟอร์ม</button>
                 <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2 shadow-lg shadow-emerald-950">
                   <i class="fa-solid fa-floppy-disk"></i>
@@ -1758,14 +1846,14 @@
                       <strong class="text-xl sm:text-2xl font-black text-white font-mono tracking-tight" x-text="formatInt(getGeneralWasteSummary().count)"></strong>
                       <span class="text-xs text-slate-400 font-medium">รายการ</span>
                     </div>
-                    <span class="text-[10px] text-slate-500 block">ตามเงื่อนไขที่กรอง</span>
+                    <span class="text-[10px] text-slate-400 block" x-text="`${formatInt(getGeneralWasteSummary().uniqueDays)} วัน • ${formatInt(getGeneralWasteSummary().uniqueDepts)} แผนก`"></span>
                   </div>
                   <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-400">
                     <i class="fa-solid fa-list-check text-base"></i>
                   </div>
                 </div>
 
-                <!-- CARD 2: ปริมาณขยะทั่วไปรวม -->
+                <!-- CARD 2: ปริมาณขยะทั่วไปรวม + ค่าเฉลี่ยอัตโนมัติ -->
                 <div class="bg-[#0f172a]/90 p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between hover:border-blue-900/50 transition shadow-sm">
                   <div class="space-y-0.5">
                     <span class="text-[11px] font-semibold text-blue-400 block">ขยะทั่วไปรวม (GENERAL)</span>
@@ -1773,14 +1861,14 @@
                       <strong class="text-xl sm:text-2xl font-black text-blue-400 font-mono tracking-tight" x-text="formatNumber(getGeneralWasteSummary().totalGeneral, 2)"></strong>
                       <span class="text-xs text-blue-500 font-medium">กก.</span>
                     </div>
-                    <span class="text-[10px] text-slate-400 block">ขยะทั่วไปทุกแผนก/หอผู้ป่วย</span>
+                    <span class="text-[10px] text-sky-300/90 block font-medium" x-text="`เฉลี่ย ${formatNumber(getGeneralWasteSummary().avgGeneralPerDay, 2)} กก./วัน • ${formatNumber(getGeneralWasteSummary().avgGeneralPerRecord, 2)} กก./รอบ`"></span>
                   </div>
                   <div class="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-800/60 flex items-center justify-center text-blue-400 shadow-inner">
                     <i class="fa-solid fa-trash-can text-base"></i>
                   </div>
                 </div>
 
-                <!-- CARD 3: ปริมาณขยะอินทรีย์รวม -->
+                <!-- CARD 3: ปริมาณขยะอินทรีย์รวม + ค่าเฉลี่ยอัตโนมัติ -->
                 <div class="bg-[#0f172a]/90 p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between hover:border-emerald-900/50 transition shadow-sm">
                   <div class="space-y-0.5">
                     <span class="text-[11px] font-semibold text-emerald-400 block">ขยะอินทรีย์รวม (ORGANIC)</span>
@@ -1788,22 +1876,25 @@
                       <strong class="text-xl sm:text-2xl font-black text-emerald-400 font-mono tracking-tight" x-text="formatNumber(getGeneralWasteSummary().totalOrganic, 2)"></strong>
                       <span class="text-xs text-emerald-500 font-medium">กก.</span>
                     </div>
-                    <span class="text-[10px] text-slate-400 block">เศษอาหาร โภชนาการ/โรงอาหาร</span>
+                    <span class="text-[10px] text-emerald-300/90 block font-medium" x-text="`เฉลี่ย ${formatNumber(getGeneralWasteSummary().avgOrganicPerDay, 2)} กก./วัน • ${formatNumber(getGeneralWasteSummary().avgOrganicPerRecord, 2)} กก./รอบ`"></span>
                   </div>
                   <div class="w-10 h-10 rounded-xl bg-emerald-950/60 border border-emerald-800/60 flex items-center justify-center text-emerald-400 shadow-inner">
                     <i class="fa-solid fa-leaf text-base"></i>
                   </div>
                 </div>
 
-                <!-- CARD 4: สถานะตัวกรอง & การเลือก -->
+                <!-- CARD 4: สรุปค่าเฉลี่ยอัตโนมัติ (ต่อวัน / ต่อเดือน) -->
                 <div class="bg-[#0f172a]/90 p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between hover:border-amber-900/50 transition shadow-sm">
                   <div class="space-y-0.5">
-                    <span class="text-[11px] font-semibold text-amber-400 block">สถานะตัวกรอง & การเลือก</span>
-                    <strong class="text-sm sm:text-base font-bold text-amber-300 block leading-snug">แสดงผลรวมทั้งหมด</strong>
-                    <span class="text-[10px] text-slate-400 block" x-text="`รวมมูลฝอยทั้งสิ้น ${formatNumber(getGeneralWasteSummary().totalAll, 2)} กก.`"></span>
+                    <span class="text-[11px] font-semibold text-amber-400 block">สรุปค่าเฉลี่ยอัตโนมัติ (รวม)</span>
+                    <div class="flex items-baseline gap-1.5">
+                      <strong class="text-xl sm:text-2xl font-black text-amber-300 font-mono tracking-tight" x-text="formatNumber(getGeneralWasteSummary().avgTotalPerDay, 2)"></strong>
+                      <span class="text-xs text-amber-400 font-medium">กก./วัน</span>
+                    </div>
+                    <span class="text-[10px] text-slate-300 block" x-text="`เฉลี่ย ~${formatNumber(getGeneralWasteSummary().avgTotalPerMonth, 0)} กก./เดือน (ทั่วไป ~${formatNumber(getGeneralWasteSummary().avgGeneralPerMonth, 0)})`"></span>
                   </div>
                   <div class="w-10 h-10 rounded-xl bg-amber-950/60 border border-amber-800/60 flex items-center justify-center text-amber-400 shadow-inner">
-                    <i class="fa-solid fa-filter text-base"></i>
+                    <i class="fa-solid fa-chart-line text-base"></i>
                   </div>
                 </div>
 
@@ -2255,8 +2346,8 @@
                   </div>
                 </div>
 
-                <!-- ROW 3: ข้อมูลคำนวณอัตโนมัติ (หักน้ำหนักถัง, น้ำหนักสุทธิ, มูลค่ากำจัด, ลงชื่อผู้ส่ง) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+                <!-- ROW 3: ข้อมูลคำนวณอัตโนมัติ (หักน้ำหนักถัง, น้ำหนักสุทธิ, มูลค่ากำจัด) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
                   <div>
                     <label class="block text-[10px] sm:text-[11px] font-medium text-slate-400 mb-1">หักน้ำหนักถัง</label>
                     <div class="w-full text-xs bg-slate-950/40 border border-slate-800 text-slate-400 text-right font-medium rounded-xl px-3 py-2">
@@ -2269,15 +2360,38 @@
                       <span x-text="`${formatNumber(disposalForm.netWeight)} กก.`">0.00 กก.</span>
                     </div>
                   </div>
-                  <div>
+                  <div class="col-span-2 sm:col-span-1">
                     <label class="block text-[10px] sm:text-[11px] font-semibold text-amber-400 mb-1">มูลค่า (9.75 บ./กก.)</label>
                     <div class="w-full text-xs bg-amber-950/30 border border-amber-800/50 text-amber-300 font-bold text-right rounded-xl px-3 py-2">
                       <span x-text="`${formatNumber(disposalForm.disposalCost)} บ.`">0.00 บ.</span>
                     </div>
                   </div>
-                  <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-[10px] sm:text-[11px] font-medium text-slate-400 mb-1">ลงชื่อผู้ส่ง</label>
-                    <input type="text" x-model="disposalMeta.senderName" placeholder="ชื่อผู้ส่งมอบ..." class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-orange-500">
+                </div>
+
+                <!-- ROW 4: ลงชื่อผู้ส่ง (ดรอปดาวน์เลือกชื่อ + เพิ่มรายชื่อได้ในอนาคต) -->
+                <div class="pt-2 border-t border-slate-800/80">
+                  <div class="flex items-center justify-between mb-1.5 flex-wrap gap-1.5">
+                    <label class="text-[11px] sm:text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                      <i class="fa-solid fa-user-pen text-orange-400 text-xs"></i>
+                      <span>ลงชื่อผู้ส่ง</span>
+                      <span class="text-[10px] font-semibold text-orange-500 dark:text-orange-300 bg-orange-500/15 border border-orange-500/30 px-1.5 py-0.5 rounded-md" x-text="`${senderNames.length} รายชื่อ`"></span>
+                    </label>
+                    <button x-show="isAdmin()" type="button" @click="showManageSendersModal = true" class="text-[10px] text-slate-400 hover:text-orange-300 transition flex items-center gap-1" title="แก้ไขหรือลบรายชื่อผู้ส่งมอบ (เฉพาะ Admin)" x-cloak>
+                      <i class="fa-solid fa-sliders text-[9px]"></i>
+                      <span>จัดการรายชื่อ</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select x-model="disposalMeta.senderName" class="flex-1 min-w-0 text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium">
+                      <option value="">-- เลือกผู้ส่งมอบ --</option>
+                      <template x-for="name in getSenderOptions(disposalMeta.senderName)" :key="name">
+                        <option :value="name" x-text="senderNames.includes(name) ? name : `${name} (ชื่อเดิม)`" :selected="disposalMeta.senderName === name"></option>
+                      </template>
+                    </select>
+                    <button type="button" @click="addNewSenderPrompt(disposalMeta, 'senderName')" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold py-2.5 px-3 sm:px-3.5 rounded-xl transition shadow-md shadow-emerald-950/50 flex items-center justify-center gap-1.5 whitespace-nowrap" title="เพิ่มรายชื่อผู้ส่งมอบใหม่">
+                      <i class="fa-solid fa-user-plus text-[11px]"></i>
+                      <span>เพิ่มรายชื่อ</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -3513,6 +3627,90 @@
             </div>
           </div>
 
+          <!-- MASTER SENDER NAMES (อ้างอิงรายชื่อผู้ส่งมอบขยะติดเชื้อ) -->
+          <div class="bg-[#0f172a] p-4 sm:p-6 rounded-2xl border border-slate-800 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-orange-500/10 border border-orange-500/30 rounded-xl text-orange-400">
+                  <i class="fa-solid fa-user-pen text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
+                    <span>อ้างอิงรายชื่อผู้ส่งมอบขยะติดเชื้อ (ลงชื่อผู้ส่ง)</span>
+                    <span class="text-[10px] bg-orange-950 text-orange-300 border border-orange-800/80 px-2 py-0.5 rounded-full font-semibold" x-text="`${senderNames.length} รายชื่อ`"></span>
+                  </h3>
+                  <p class="text-[10px] text-slate-400">รายชื่อที่ใช้แสดงในช่องดรอปดาวน์ "ลงชื่อผู้ส่ง" หน้าบันทึกมูลฝอยติดเชื้อบริษัทรับไปกำจัด สามารถเพิ่ม แก้ไข หรือลบได้</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" @click="addNewSenderPrompt()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl transition shadow flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-plus text-[11px]"></i>
+                  <span>เพิ่มรายชื่อใหม่</span>
+                </button>
+                <button type="button" @click="resetDefaultSenders()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-xl transition shadow flex items-center gap-1.5" title="คืนค่ารายชื่อผู้ส่งเริ่มต้น 5 ท่าน">
+                  <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                  <span>คืนค่า 5 รายชื่อเริ่มต้น</span>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <template x-for="(name, idx) in senderNames" :key="name">
+                <div class="bg-slate-950/60 p-3 rounded-xl flex items-center justify-between gap-2 border border-slate-800 hover:border-orange-500/40 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[11px] font-bold font-mono flex items-center justify-center shrink-0" x-text="idx + 1"></span>
+                    <span class="text-xs font-semibold text-slate-200 truncate" x-text="name" :title="name"></span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" @click="editSenderName(name)" class="text-blue-400 hover:bg-blue-950/60 p-1.5 rounded-lg transition" title="แก้ไขชื่อ"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                    <button type="button" @click="deleteSenderName(name)" class="text-rose-400 hover:bg-rose-950/60 p-1.5 rounded-lg transition" title="ลบรายชื่อ"><i class="fa-solid fa-trash text-xs"></i></button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- MASTER RECORDER NAMES (อ้างอิงรายชื่อผู้บันทึกขยะทั่วไปและอินทรีย์) -->
+          <div class="bg-[#0f172a] p-4 sm:p-6 rounded-2xl border border-slate-800 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-teal-500/10 border border-teal-500/30 rounded-xl text-teal-400">
+                  <i class="fa-solid fa-user-check text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
+                    <span>อ้างอิงรายชื่อผู้บันทึกข้อมูลขยะทั่วไปและอินทรีย์</span>
+                    <span class="text-[10px] bg-teal-950 text-teal-300 border border-teal-800/80 px-2 py-0.5 rounded-full font-semibold" x-text="`${recorderNames.length} รายชื่อ`"></span>
+                  </h3>
+                  <p class="text-[10px] text-slate-400">รายชื่อเจ้าหน้าที่ผู้บันทึกที่ใช้เลือกในหน้าลงบันทึกมูลฝอยทั่วไป/อินทรีย์ และกำหนดประจำแผนกใหม่ในอนาคต</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" @click="addNewRecorderPrompt()" class="text-xs bg-teal-600 hover:bg-teal-500 text-white font-bold px-3 py-1.5 rounded-xl transition shadow flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-plus text-[11px]"></i>
+                  <span>เพิ่มผู้บันทึกใหม่</span>
+                </button>
+                <button type="button" @click="resetDefaultRecorders()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-xl transition shadow flex items-center gap-1.5" title="คืนค่ารายชื่อผู้บันทึกเริ่มต้น">
+                  <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                  <span>คืนค่าเริ่มต้น</span>
+                </button>
+              </div>
+            </div>
+            <div class="max-h-64 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
+              <template x-for="(name, idx) in recorderNames" :key="name">
+                <div class="bg-slate-950/60 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-800 hover:border-teal-500/40 transition">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-6 h-6 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-300 text-[10px] font-bold font-mono flex items-center justify-center shrink-0" x-text="idx + 1"></span>
+                    <span class="text-xs font-semibold text-slate-200 truncate" x-text="name" :title="name"></span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" @click="editRecorderName(name)" class="text-blue-400 hover:bg-blue-950/60 p-1.5 rounded-lg transition" title="แก้ไขชื่อ"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                    <button type="button" @click="deleteRecorderName(name)" class="text-rose-400 hover:bg-rose-950/60 p-1.5 rounded-lg transition" title="ลบรายชื่อ"><i class="fa-solid fa-trash text-xs"></i></button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
           <!-- USER ROLE & ACCOUNT MANAGEMENT SECTION (แอดมินเป็นผู้จัดการกำหนดสิทธิ์ให้เอง) -->
           <div class="bg-[#0f172a] p-4 sm:p-6 rounded-2xl border border-slate-800 shadow-md space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
@@ -4102,23 +4300,32 @@
   </div>
 
   <!-- Modal: Supabase Configuration -->
-  <div x-show="showDbConfigModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[999] flex items-center justify-center p-3 sm:p-4" x-cloak>
+  <div x-show="showDbConfigModal" @click.self="showDbConfigModal = false" @keydown.escape.window="showDbConfigModal = false" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[999] flex items-center justify-center p-3 sm:p-4" x-cloak>
     <div class="bg-[#0f172a] p-5 sm:p-6 rounded-3xl max-w-lg w-full shadow-2xl border border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
-      <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-        <i class="fa-solid fa-gears text-emerald-400 animate-spin" style="animation-duration: 10s;"></i>
-        <span>ตั้งค่าการเชื่อมต่อฐานข้อมูล Supabase (จริง)</span>
-      </h3>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-gears text-emerald-400 animate-spin" style="animation-duration: 10s;"></i>
+          <span>ตั้งค่าการเชื่อมต่อฐานข้อมูล Supabase (จริง)</span>
+        </h3>
+        <span class="text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">ฝังเชื่อมต่ออัตโนมัติใน index.html</span>
+      </div>
       <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
-        ระบุที่อยู่ URL และรหัสคีย์สาธารณะเพื่อสถาปนาการจัดเก็บข้อมูลแบบถาวร ระบบจะทำการดึงข้อมูลขึ้นตารางโดยอัตโนมัติ
+        ระบบเชื่อมต่อฐานข้อมูลหลักของ รพ.๕๐ พรรษาฯ โดยอัตโนมัติจากไฟล์ index.html (แยกคีย์จัดเก็บเฉพาะระบบ ไม่ชนกับเว็บอื่น)
       </p>
       <div class="space-y-3">
         <div>
           <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1">Supabase URL</label>
-          <input type="text" x-model="dbConfig.url" placeholder="https://xxx.supabase.co" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+          <input type="text" x-model="dbConfig.url" placeholder="https://xxx.supabase.co" class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-white font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500">
         </div>
         <div>
-          <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1">Supabase Anon Key</label>
-          <input type="password" x-model="dbConfig.anonKey" placeholder="eyJhbG..." class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] sm:text-xs font-semibold text-slate-300">Supabase Anon Key</label>
+            <button type="button" @click="showAnonKeyText = !showAnonKeyText" class="text-[10px] text-slate-400 hover:text-emerald-300 transition flex items-center gap-1">
+              <i class="fa-solid" :class="showAnonKeyText ? 'fa-eye-slash' : 'fa-eye'"></i>
+              <span x-text="showAnonKeyText ? 'ซ่อนคีย์' : 'แสดงคีย์'"></span>
+            </button>
+          </div>
+          <input :type="showAnonKeyText ? 'text' : 'password'" x-model="dbConfig.anonKey" placeholder="eyJhbG..." class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-white font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500">
         </div>
       </div>
       <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-[10px] text-slate-400 leading-relaxed space-y-2">
@@ -4131,12 +4338,18 @@
           <span>📋 คัดลอกคำสั่ง SQL ปลดล็อกสิทธิ์ DELETE / RLS ทุกตาราง</span>
         </button>
       </div>
-      <div class="flex items-center justify-end space-x-2 border-t border-slate-800 pt-3">
-        <button @click="showDbConfigModal = false" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition">ยกเลิก</button>
-        <button @click="connectSupabase()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 shadow">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>บันทึกการเชื่อมต่อ</span>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-800 pt-3 flex-wrap">
+        <button type="button" @click="resetEmbeddedSupabaseConfig()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5" title="คืนค่า URL และ Anon Key หลักที่ฝังใน index.html">
+          <i class="fa-solid fa-rotate-left text-[11px]"></i>
+          <span>คืนค่าเชื่อมต่อหลัก</span>
         </button>
+        <div class="flex items-center space-x-2">
+          <button type="button" @click="showDbConfigModal = false" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition">ยกเลิก</button>
+          <button type="button" @click="connectSupabase()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 shadow">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>บันทึกการเชื่อมต่อ</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -4481,21 +4694,30 @@
         </div>
       </div>
 
-      <!-- Calculation Stats Banner -->
-      <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 flex items-center justify-between text-xs flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-building-user text-amber-400"></i>
-          <span>
-            <template x-if="autoGenSettings.mode === 'range'">
-              <span>เลือก <strong class="text-amber-400 font-bold" x-text="`${getQuickDaysCount()} วัน`"></strong> × <strong class="text-sky-300 font-bold" x-text="`${refDepartments.length || 20} แผนก`"></strong> × <strong class="text-emerald-400 font-bold" x-text="autoGenSettings.shiftMode === 'both' ? '2 รอบ (เช้า+บ่าย)' : '1 รอบ'"></strong></span>
-            </template>
-            <template x-if="autoGenSettings.mode === 'single'">
-              <span>บันทึก 1 วัน × <strong class="text-sky-300 font-bold" x-text="`${refDepartments.length || 20} แผนก`"></strong> × <strong class="text-emerald-400 font-bold" x-text="autoGenSettings.shiftMode === 'both' ? '2 รอบ (เช้า+บ่าย)' : '1 รอบ'"></strong></span>
-            </template>
-          </span>
+      <!-- Calculation Stats Banner + Auto Average Preview -->
+      <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 space-y-2 text-xs">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-building-user text-amber-400"></i>
+            <span>
+              <template x-if="autoGenSettings.mode === 'range'">
+                <span>เลือก <strong class="text-amber-400 font-bold" x-text="`${getQuickDaysCount()} วัน`"></strong> × <strong class="text-sky-300 font-bold" x-text="`${refDepartments.length || 50} แผนก`"></strong> × <strong class="text-emerald-400 font-bold" x-text="autoGenSettings.shiftMode === 'both' ? '2 รอบ (เช้า+บ่าย)' : '1 รอบ'"></strong></span>
+              </template>
+              <template x-if="autoGenSettings.mode === 'single'">
+                <span>บันทึก 1 วัน × <strong class="text-sky-300 font-bold" x-text="`${refDepartments.length || 50} แผนก`"></strong> × <strong class="text-emerald-400 font-bold" x-text="autoGenSettings.shiftMode === 'both' ? '2 รอบ (เช้า+บ่าย)' : '1 รอบ'"></strong></span>
+              </template>
+            </span>
+          </div>
+          <div class="text-amber-300 font-bold">
+            รวมทั้งหมด: <span class="text-white text-sm font-extrabold" x-text="`${getQuickTotalRecordsCount().toLocaleString()} รายการ`"></span>
+          </div>
         </div>
-        <div class="text-amber-300 font-bold">
-          รวมทั้งหมด: <span class="text-white text-sm font-extrabold" x-text="`${getQuickTotalRecordsCount().toLocaleString()} รายการ`"></span>
+        <div class="flex items-center justify-between flex-wrap gap-2 pt-1.5 border-t border-slate-800/80 text-[11px] text-slate-300">
+          <span class="flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-line text-emerald-400"></i>
+            <span>สรุปค่าเฉลี่ยพรีวิว: ทั่วไป <strong class="text-blue-300 font-mono" x-text="`${formatNumber(getAutoGenPreviewStats().avgGenPerDay, 1)} กก./วัน`"></strong> • อินทรีย์ <strong class="text-emerald-300 font-mono" x-text="`${formatNumber(getAutoGenPreviewStats().avgOrgPerDay, 1)} กก./วัน`"></strong></span>
+          </span>
+          <span class="text-[10px] text-indigo-300 bg-indigo-950/70 border border-indigo-800/60 px-2 py-0.5 rounded-full font-semibold" x-text="expansion2570Settings.enabled ? `ปี 2570+ รองรับตึกใหม่ OPD 5 ชั้น (+${expansion2570Settings.opd5BoostPct}%) & ตึกสนับสนุน 8 ชั้น (+${expansion2570Settings.support8BoostPct}%)` : 'โหมดเกณฑ์มาตรฐาน +3%/ปี'"></span>
         </div>
       </div>
 
@@ -4610,31 +4832,50 @@
             </button>
           </div>
 
-          <!-- Hospital 330 Beds Parameters Banner -->
-          <div class="p-3 bg-gradient-to-r from-blue-950/40 via-indigo-950/30 to-purple-950/40 rounded-xl border border-indigo-800/40 space-y-1.5">
+          <!-- Hospital 330 Beds + Year 2570 New Buildings Expansion Parameters Banner -->
+          <div class="p-3 bg-gradient-to-r from-blue-950/40 via-indigo-950/30 to-purple-950/40 rounded-xl border border-indigo-800/40 space-y-2.5">
             <div class="flex items-center justify-between flex-wrap gap-1 text-[11px]">
               <span class="font-bold text-indigo-300 flex items-center gap-1.5">
                 <i class="fa-solid fa-hospital text-xs text-indigo-400"></i>
-                <span>โมเดลพยากรณ์ขยะ รพ. ๕๐ พรรษาฯ (ขนาด 330 เตียง)</span>
+                <span>โมเดลพยากรณ์ขยะ รพ. ๕๐ พรรษาฯ + ขยายตัวปี 2570 (ตึก OPD 5 ชั้น & ตึกสนับสนุน 8 ชั้น)</span>
               </span>
-              <span class="text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-800/50">วิเคราะห์ข้อมูลจริงทุกปี ➔ พยากรณ์ปี 2569+</span>
+              <button type="button" @click="expansion2570Settings.enabled = !expansion2570Settings.enabled; saveExpansion2570Settings()"
+                      :class="expansion2570Settings.enabled ? 'bg-emerald-600/90 text-white' : 'bg-slate-800 text-slate-400'"
+                      class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full transition flex items-center gap-1">
+                <i class="fa-solid" :class="expansion2570Settings.enabled ? 'fa-toggle-on' : 'fa-toggle-off'"></i>
+                <span x-text="expansion2570Settings.enabled ? 'เปิดส่วนเพิ่มปี 2570+' : 'ปิดส่วนเพิ่มปี 2570'"></span>
+              </button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
+              <div class="bg-slate-900/90 p-2 rounded-lg border border-sky-800/50 space-y-1">
+                <label class="text-sky-300 font-semibold block">ตึกใหม่ OPD 5 ชั้น (+%)</label>
+                <input type="number" step="0.1" min="0" max="10" x-model.number="expansion2570Settings.opd5BoostPct" @change="saveExpansion2570Settings()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-right text-xs font-bold text-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-500">
+              </div>
+              <div class="bg-slate-900/90 p-2 rounded-lg border border-purple-800/50 space-y-1">
+                <label class="text-purple-300 font-semibold block">ตึกสนับสนุน 8 ชั้น (+%)</label>
+                <input type="number" step="0.1" min="0" max="10" x-model.number="expansion2570Settings.support8BoostPct" @change="saveExpansion2570Settings()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-right text-xs font-bold text-purple-300 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              </div>
+              <div class="bg-slate-900/90 p-2 rounded-lg border border-emerald-800/50 space-y-1">
+                <label class="text-emerald-300 font-semibold block">หอผู้ป่วยใน / แผนกอื่น (+%)</label>
+                <input type="number" step="0.1" min="0" max="10" x-model.number="expansion2570Settings.otherBoostPct" @change="saveExpansion2570Settings()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-right text-xs font-bold text-emerald-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
               <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span class="text-slate-400 block">ขนาดเตียงผู้ป่วย:</span>
-                <strong class="text-white">330 เตียง (BOR ~82%)</strong>
+                <span class="text-slate-400 block">เฉลี่ยรวมปี 2570 (ทั่วไป):</span>
+                <strong class="text-blue-300 font-mono" x-text="`${formatNumber(get2570ForecastSummary().gen2570Daily, 1)} กก./วัน`"></strong>
               </div>
               <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span class="text-slate-400 block">ผู้ป่วยนอก (OPD):</span>
-                <strong class="text-sky-300">~1,050 ราย/วัน</strong>
+                <span class="text-slate-400 block">เฉลี่ยต่อเดือนปี 70 (ทั่วไป):</span>
+                <strong class="text-sky-300 font-mono" x-text="`~${formatNumber(get2570ForecastSummary().gen2570Monthly, 0)} กก.`"></strong>
               </div>
               <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span class="text-slate-400 block">บุคลากร/เจ้าหน้าที่:</span>
-                <strong class="text-amber-300">760 คน</strong>
+                <span class="text-slate-400 block">เฉลี่ยรวมปี 2570 (อินทรีย์):</span>
+                <strong class="text-emerald-300 font-mono" x-text="`${formatNumber(get2570ForecastSummary().org2570Daily, 1)} กก./วัน`"></strong>
               </div>
               <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
-                <span class="text-slate-400 block">การแบ่งรอบบันทึก:</span>
-                <strong class="text-purple-300">เช้า 64% / บ่าย 36%</strong>
+                <span class="text-slate-400 block">เพิ่มพิเศษปี 70 (เฉลี่ยทั้ง รพ.):</span>
+                <strong class="text-amber-300 font-mono" x-text="`+${get2570ForecastSummary().effectiveGenExtraPct.toFixed(2)}% / +${get2570ForecastSummary().effectiveOrgExtraPct.toFixed(2)}%`"></strong>
               </div>
             </div>
           </div>
@@ -4728,40 +4969,46 @@
 
         <!-- Add / Custom Baseline Form for Future Departments -->
         <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
             <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
               <i class="fa-solid fa-plus-circle text-xs"></i>
-              <span>เพิ่ม / ปรับแต่งเกณฑ์สำหรับแผนกในอนาคต</span>
+              <span>เพิ่มแผนกใหม่ / ปรับแต่งเกณฑ์และผู้บันทึกในอนาคต (บันทึกลง Supabase อัตโนมัติ)</span>
             </span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
             <div class="sm:col-span-2">
-              <input type="text" x-model="newDeptBaselineForm.name" placeholder="ชื่อแผนก/หน่วยงานใหม่..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <input type="text" x-model="newDeptBaselineForm.name" placeholder="ชื่อแผนก/หน่วยงานใหม่ (เช่น OPD ตึก 5 ชั้น)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
             </div>
             <div>
-              <input type="number" step="0.1" x-model.number="newDeptBaselineForm.mean" placeholder="ทั่วไป (กก.)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-amber-300 placeholder-slate-600 text-right focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <select x-model="newDeptBaselineForm.buildingGroup" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2 py-1.5 text-[11px] text-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <option value="opd5">ตึก OPD 5 ชั้น (+3%)</option>
+                <option value="support8">ตึกสนับสนุน 8 ชั้น (+2.5%)</option>
+                <option value="other">หอผู้ป่วย/ทั่วไป (+1.5%)</option>
+              </select>
             </div>
             <div>
-              <input type="number" step="0.1" x-model.number="newDeptBaselineForm.organic" placeholder="อินทรีย์ (กก.)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-emerald-400 placeholder-slate-600 text-right focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              <input type="number" step="0.1" x-model.number="newDeptBaselineForm.mean" placeholder="ทั่วไป (กก./วัน)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-amber-300 placeholder-slate-600 text-right focus:outline-none focus:ring-1 focus:ring-amber-500">
             </div>
             <div>
-              <input type="text" x-model="newDeptBaselineForm.staff" placeholder="ชื่อผู้บันทึก" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <input type="number" step="0.1" x-model.number="newDeptBaselineForm.organic" placeholder="อินทรีย์ (กก./วัน)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-emerald-400 placeholder-slate-600 text-right focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            </div>
+            <div>
+              <input type="text" list="recorderNamesDatalist" x-model="newDeptBaselineForm.staff" placeholder="ชื่อผู้บันทึก..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <datalist id="recorderNamesDatalist">
+                <template x-for="rName in recorderNames" :key="rName">
+                  <option :value="rName"></option>
+                </template>
+              </datalist>
             </div>
           </div>
           <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
-            <button type="button" @click="resetDeptBaselinesToDefault()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl font-medium transition flex items-center gap-1 text-[11px] border border-slate-700 shadow-sm" title="คืนค่าเกณฑ์ขยะอินทรีย์ทุกแผนกให้เป็นค่าเฉลี่ยมาตรฐาน">
+            <button type="button" @click="resetDeptBaselinesToDefault()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl font-medium transition flex items-center gap-1 text-[11px] border border-slate-700 shadow-sm" title="คืนค่าเกณฑ์มาตรฐานทุกแผนก">
               <i class="fa-solid fa-rotate-left text-slate-400"></i>
-              <span>รีเซ็ตเกณฑ์ขยะอินทรีย์ทุกแผนกเป็นค่ามาตรฐาน</span>
+              <span>รีเซ็ตเกณฑ์ทุกแผนกเป็นค่ามาตรฐาน</span>
             </button>
-            <button type="button" @click="
-              if (!newDeptBaselineForm.name) { Swal.fire('คำแนะนำ', 'กรุณาระบุชื่อแผนก', 'warning'); return; }
-              deptBaselineMap[newDeptBaselineForm.name] = { mean: Number(newDeptBaselineForm.mean) || 3.5, organic: Number(newDeptBaselineForm.organic) || 0.5, staff: newDeptBaselineForm.staff || 'แสงตะวัน ชาวเขา' };
-              try { localStorage.setItem('custom_dept_baselines', JSON.stringify(deptBaselineMap)); } catch(e) {}
-              Swal.fire({ title: 'บันทึกเกณฑ์สำเร็จ', text: `บันทึกเกณฑ์สำหรับ ${newDeptBaselineForm.name} เรียบร้อยแล้ว`, icon: 'success', timer: 1500, showConfirmButton: false });
-              newDeptBaselineForm.name = '';
-            " class="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-bold transition flex items-center gap-1 text-[11px] shadow">
+            <button type="button" @click="saveCustomDeptBaseline()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-bold transition flex items-center gap-1 text-[11px] shadow">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>บันทึกเกณฑ์แผนก</span>
+              <span>บันทึกเกณฑ์ / เพิ่มแผนก</span>
             </button>
           </div>
         </div>
@@ -4771,18 +5018,30 @@
             <thead class="sticky top-0 bg-slate-900 text-slate-400 font-bold border-b border-slate-800">
               <tr>
                 <th class="p-2.5">แผนก/หน่วยงาน</th>
-                <th class="p-2.5 text-right">ทั่วไปเฉลี่ย (กก./วัน)</th>
-                <th class="p-2.5 text-right">อินทรีย์เฉลี่ย (กก./วัน)</th>
+                <th class="p-2.5">กลุ่มอาคารปี 70</th>
+                <th class="p-2.5 text-right">ทั่วไป (กก./วัน)</th>
+                <th class="p-2.5 text-right">อินทรีย์ (กก./วัน)</th>
                 <th class="p-2.5">เจ้าหน้าที่ผู้บันทึก</th>
+                <th class="p-2.5 text-center">แก้ไข</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/60">
-              <template x-for="dept in refDepartments.filter(d => !deptBaselineSearch || String(d.department_name).toLowerCase().includes(deptBaselineSearch.toLowerCase()))">
+              <template x-for="dept in refDepartments.filter(d => !deptBaselineSearch || String(d.department_name).toLowerCase().includes(deptBaselineSearch.toLowerCase()))" :key="dept.id">
                 <tr class="hover:bg-slate-900/50 transition">
                   <td class="p-2 font-semibold text-slate-200" x-text="dept.department_name"></td>
-                  <td class="p-2 text-right font-bold text-amber-400" x-text="`${(deptBaselineMap[dept.department_name]?.mean || 3.5).toFixed(2)} กก.`"></td>
-                  <td class="p-2 text-right font-semibold text-emerald-400" x-text="`${(deptBaselineMap[dept.department_name]?.organic || 0.5).toFixed(2)} กก.`"></td>
-                  <td class="p-2 text-slate-300 text-[10px]" x-text="deptBaselineMap[dept.department_name]?.staff || 'แสงตะวัน ชาวเขา'"></td>
+                  <td class="p-2 text-[10px]">
+                    <span class="px-1.5 py-0.5 rounded-md font-semibold"
+                          :class="classifyBuildingGroup(dept.department_name) === 'opd5' ? 'bg-sky-950 text-sky-300 border border-sky-800' : (classifyBuildingGroup(dept.department_name) === 'support8' ? 'bg-purple-950 text-purple-300 border border-purple-800' : 'bg-slate-900 text-slate-400 border border-slate-700')"
+                          x-text="classifyBuildingGroup(dept.department_name) === 'opd5' ? `OPD 5 ชั้น (+${expansion2570Settings.opd5BoostPct}%)` : (classifyBuildingGroup(dept.department_name) === 'support8' ? `สนับสนุน 8 ชั้น (+${expansion2570Settings.support8BoostPct}%)` : `หอผู้ป่วย/อื่น (+${expansion2570Settings.otherBoostPct}%)`)"></span>
+                  </td>
+                  <td class="p-2 text-right font-bold text-amber-400" x-text="`${(deptBaselineMap[dept.department_name]?.mean || getDepartmentAutoWeight(dept.id, dept.department_name, '2026-06-15', 2569, false).general_kg).toFixed(2)} กก.`"></td>
+                  <td class="p-2 text-right font-semibold text-emerald-400" x-text="`${(deptBaselineMap[dept.department_name]?.organic || getDepartmentAutoWeight(dept.id, dept.department_name, '2026-06-15', 2569, false).organic_kg).toFixed(2)} กก.`"></td>
+                  <td class="p-2 text-slate-300 text-[10px]" x-text="deptBaselineMap[dept.department_name]?.staff || getDepartmentAutoStaff(dept.id, dept.department_name)"></td>
+                  <td class="p-2 text-center">
+                    <button type="button" @click="loadDeptBaselineIntoForm(dept)" class="text-sky-400 hover:bg-sky-950/60 p-1 rounded-lg transition" title="ดึงขึ้นไปแก้ไขด้านบน">
+                      <i class="fa-solid fa-pen-to-square text-xs"></i>
+                    </button>
+                  </td>
                 </tr>
               </template>
             </tbody>
@@ -4948,6 +5207,8 @@
           <span x-text="`⚡ บันทึกลง Supabase (${syncInfHazPreviewRows.length.toLocaleString()} วัน)`"></span>
         </button>
       </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL 4: EDIT DISPOSAL DETAIL (แก้ไขรายการชั่งรายถัง) ==================== -->
   <div x-show="showEditDisposalDetailModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[999] flex items-center justify-center p-3 sm:p-4" x-cloak>
@@ -5040,8 +5301,19 @@
         <!-- Row 4: ลงชื่อผู้ส่ง, ลงชื่อผู้บันทึก -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">ลงชื่อผู้ส่ง</label>
-            <input type="text" x-model="editDisposalDetailForm.sender_name" class="w-full text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[11px] font-semibold text-slate-300">ลงชื่อผู้ส่ง</label>
+              <button type="button" @click="addNewSenderPrompt(editDisposalDetailForm, 'sender_name')" class="text-[10px] text-emerald-400 hover:text-emerald-300 transition flex items-center gap-0.5" title="เพิ่มรายชื่อผู้ส่งใหม่">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>เพิ่มรายชื่อ</span>
+              </button>
+            </div>
+            <select x-model="editDisposalDetailForm.sender_name" class="w-full text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500">
+              <option value="">-- เลือกผู้ส่งมอบ --</option>
+              <template x-for="name in getSenderOptions(editDisposalDetailForm.sender_name)" :key="name">
+                <option :value="name" x-text="senderNames.includes(name) ? name : `${name} (ชื่อเดิม)`" :selected="editDisposalDetailForm.sender_name === name"></option>
+              </template>
+            </select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">ลงชื่อผู้บันทึก</label>
@@ -5154,8 +5426,19 @@
         <!-- Row 3: ลงชื่อผู้ส่ง, ลงชื่อผู้บันทึก -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">ลงชื่อผู้ส่ง</label>
-            <input type="text" x-model="editDisposalHistoryForm.sender_name" class="w-full text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[11px] font-semibold text-slate-300">ลงชื่อผู้ส่ง</label>
+              <button type="button" @click="addNewSenderPrompt(editDisposalHistoryForm, 'sender_name')" class="text-[10px] text-emerald-400 hover:text-emerald-300 transition flex items-center gap-0.5" title="เพิ่มรายชื่อผู้ส่งใหม่">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>เพิ่มรายชื่อ</span>
+              </button>
+            </div>
+            <select x-model="editDisposalHistoryForm.sender_name" class="w-full text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500">
+              <option value="">-- เลือกผู้ส่งมอบ --</option>
+              <template x-for="name in getSenderOptions(editDisposalHistoryForm.sender_name)" :key="name">
+                <option :value="name" x-text="senderNames.includes(name) ? name : `${name} (ชื่อเดิม)`" :selected="editDisposalHistoryForm.sender_name === name"></option>
+              </template>
+            </select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">ลงชื่อผู้บันทึก</label>
@@ -5272,6 +5555,106 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 7: MANAGE SENDER NAMES (จัดการรายชื่อผู้ส่งมอบ) ==================== -->
+  <div x-show="showManageSendersModal" @click.self="showManageSendersModal = false" @keydown.escape.window="showManageSendersModal = false" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[1020] flex items-center justify-center p-3 sm:p-4" x-cloak>
+    <div class="bg-[#0f172a] text-white p-5 sm:p-6 rounded-3xl max-w-lg w-full shadow-2xl border border-orange-800/40 space-y-4 max-h-[88dvh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 bg-orange-500/20 border border-orange-500/30 text-orange-400 rounded-2xl">
+            <i class="fa-solid fa-user-pen text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">จัดการรายชื่อผู้ส่งมอบ (ลงชื่อผู้ส่ง)</h3>
+            <p class="text-[11px] text-slate-400" x-text="`ทั้งหมด ${senderNames.length} รายชื่อ — เพิ่ม แก้ไข หรือลบรายชื่อได้`"></p>
+          </div>
+        </div>
+        <button type="button" @click="showManageSendersModal = false" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <button type="button" @click="addNewSenderPrompt(disposalMeta, 'senderName')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>เพิ่มรายชื่อใหม่</span>
+        </button>
+        <button type="button" @click="resetDefaultSenders()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left text-xs"></i>
+          <span>คืนค่า 5 รายชื่อเริ่มต้น</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+        <template x-for="(name, idx) in senderNames" :key="name">
+          <div class="bg-slate-950/70 p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-2 border border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[11px] font-bold font-mono flex items-center justify-center shrink-0" x-text="idx + 1"></span>
+              <span class="text-xs font-semibold text-slate-100 truncate" x-text="name" :title="name"></span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" @click="editSenderName(name)" class="text-blue-400 hover:bg-blue-950/60 p-1.5 rounded-lg transition" title="แก้ไขชื่อ"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+              <button type="button" @click="deleteSenderName(name)" class="text-rose-400 hover:bg-rose-950/60 p-1.5 rounded-lg transition" title="ลบรายชื่อ"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex justify-end border-t border-slate-800 pt-3 shrink-0">
+        <button type="button" @click="showManageSendersModal = false" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: MANAGE RECORDER NAMES (จัดการรายชื่อผู้บันทึกขยะทั่วไป/อินทรีย์) ==================== -->
+  <div x-show="showManageRecordersModal" @click.self="showManageRecordersModal = false" @keydown.escape.window="showManageRecordersModal = false" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[1025] flex items-center justify-center p-3 sm:p-4" x-cloak>
+    <div class="bg-[#0f172a] text-white p-5 sm:p-6 rounded-3xl max-w-lg w-full shadow-2xl border border-teal-800/40 space-y-4 max-h-[88dvh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 bg-teal-500/20 border border-teal-500/30 text-teal-400 rounded-2xl">
+            <i class="fa-solid fa-user-check text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">จัดการรายชื่อผู้บันทึกข้อมูลขยะทั่วไป/อินทรีย์</h3>
+            <p class="text-[11px] text-slate-400" x-text="`ทั้งหมด ${recorderNames.length} รายชื่อ — เพิ่ม แก้ไข หรือลบรายชื่อได้`"></p>
+          </div>
+        </div>
+        <button type="button" @click="showManageRecordersModal = false" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <button type="button" @click="addNewRecorderPrompt(genWasteForm, 'recorded_by')" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shadow flex items-center gap-1.5">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>เพิ่มผู้บันทึกใหม่</span>
+        </button>
+        <button type="button" @click="resetDefaultRecorders()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left text-xs"></i>
+          <span>คืนค่ารายชื่อเริ่มต้น</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+        <template x-for="(name, idx) in recorderNames" :key="name">
+          <div class="bg-slate-950/70 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-300 text-[11px] font-bold font-mono flex items-center justify-center shrink-0" x-text="idx + 1"></span>
+              <span class="text-xs font-semibold text-slate-100 truncate" x-text="name" :title="name"></span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" @click="editRecorderName(name)" class="text-blue-400 hover:bg-blue-950/60 p-1.5 rounded-lg transition" title="แก้ไขชื่อ"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+              <button type="button" @click="deleteRecorderName(name)" class="text-rose-400 hover:bg-rose-950/60 p-1.5 rounded-lg transition" title="ลบรายชื่อ"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex justify-end border-t border-slate-800 pt-3 shrink-0">
+        <button type="button" @click="showManageRecordersModal = false" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==================== THAILAND TIMEZONE (Asia/Bangkok, UTC+7 Fixed) & CORE HELPERS ====================
     const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -5335,6 +5718,12 @@
         return Math.round((t2 - t1) / 86400000) + 1;
       }
     };
+
+    // ==================== EMBEDDED SUPABASE CONFIG (แยกคีย์เฉพาะระบบ ไม่ชนกับแอปอื่น) ====================
+    const EMBEDDED_SUPABASE_URL = 'https://maazhpfkpbmnghjtjhhi.supabase.co';
+    const EMBEDDED_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0';
+    const WASTE_SB_URL_KEY = 'hospital_waste_sb_url';
+    const WASTE_SB_ANON_KEY = 'hospital_waste_sb_anon';
 
     const safeStorage = {
       get(key, fallback = null) {
@@ -5474,10 +5863,11 @@
         chartTrigger: 0,
         isDbConnected: false,
         dbConfig: {
-          url: safeStorage.get('sb_url') || 'https://maazhpfkpbmnghjtjhhi.supabase.co',
-          anonKey: safeStorage.get('sb_anon') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0'
+          url: (safeStorage.get(WASTE_SB_URL_KEY) || EMBEDDED_SUPABASE_URL).trim().replace(/\/+$/, ''),
+          anonKey: (safeStorage.get(WASTE_SB_ANON_KEY) || EMBEDDED_SUPABASE_ANON_KEY).trim()
         },
         showDbConfigModal: false,
+        showAnonKeyText: false,
         showPreviewModal: false,
         previewType: '',
         previewDocId: 'REP-818470',
@@ -5544,13 +5934,68 @@
           baseYear: 2568,             // ปีฐานข้อมูล
           annualGrowthRate: 0.030     // แนวโน้มการเติบโตของปริมาณขยะเพิ่มขึ้นร้อยละ 3 ในปี 69 และ 70
         },
+        // ส่วนเพิ่มพิเศษปี 2570+ (+1% ถึง +3%) รองรับการเปิดตึกใหม่ OPD 5 ชั้น และตึกสนับสนุน 8 ชั้น
+        expansion2570Settings: (() => {
+          const defaults = {
+            enabled: true,
+            startYearBE: 2570,
+            opd5BoostPct: 3.0,        // ตึกใหม่ OPD 5 ชั้น (+3.0%)
+            support8BoostPct: 2.5,    // ตึกสนับสนุน 8 ชั้น (+2.5%)
+            otherBoostPct: 1.5        // หอผู้ป่วยในและแผนกอื่นๆ (+1.5%)
+          };
+          const saved = safeStorage.getJSON('hospital_waste_expansion_2570', null);
+          if (saved && typeof saved === 'object') {
+            return {
+              enabled: saved.enabled !== false,
+              startYearBE: Number(saved.startYearBE) || 2570,
+              opd5BoostPct: Math.min(10, Math.max(0, Number(saved.opd5BoostPct ?? 3.0))),
+              support8BoostPct: Math.min(10, Math.max(0, Number(saved.support8BoostPct ?? 2.5))),
+              otherBoostPct: Math.min(10, Math.max(0, Number(saved.otherBoostPct ?? 1.5)))
+            };
+          }
+          return defaults;
+        })(),
         deptBaselineSearch: '',
         newDeptBaselineForm: {
           name: '',
+          buildingGroup: 'opd5',
           mean: '',
           organic: '',
-          staff: 'แสงตะวัน ชาวเขา'
+          staff: ''
         },
+        defaultRecorderNames: [
+          'เดือนเพ็ญ แก่นสายศ', 'ฐิตาภรณ์ พันธ์คำ', 'อรทัย เนืองพงษ์', 'ปราณี คงดี',
+          'ไพรจิตร สิทธิ', 'พรรณี ขลุ่ยทอง', 'อภัสณันท์ อบแก้ว', 'อุไร บุญสวัสดิ์',
+          'พรหมพร แวดล้อม', 'ตินนา นันทะวงศ์', 'บัวลี แสงสว่าง', 'นงรัก รินริโก',
+          'อริริษา อารีรมย์', 'ประไพพิศ อารีรมย์', 'นารอน สุวรรณา', 'นันทนา ทวีวงศ์',
+          'คมคาย ศรีเนตร', 'วรรณา สดใส', 'วิภาดา มณีจันทร์', 'กัญญารัตน์ ชัยศรี',
+          'สิริพร พรมดี', 'ปวีณา ลาสา', 'ศรีสุดา มะลิวัลย์', 'อัญชลี มุขธรรม',
+          'สุวนิตย์ งามเถื่อน', 'พินิจ ผลพันธ์', 'ฉวี บุญสนิท', 'อรัญญา นันทะวงศ์',
+          'หนูกาญจน์', 'จารุวรรณ์ หวังชื่น', 'นายแสงตะวัน ชาวเขา'
+        ],
+        recorderNames: (() => {
+          const defaults = [
+            'เดือนเพ็ญ แก่นสายศ', 'ฐิตาภรณ์ พันธ์คำ', 'อรทัย เนืองพงษ์', 'ปราณี คงดี',
+            'ไพรจิตร สิทธิ', 'พรรณี ขลุ่ยทอง', 'อภัสณันท์ อบแก้ว', 'อุไร บุญสวัสดิ์',
+            'พรหมพร แวดล้อม', 'ตินนา นันทะวงศ์', 'บัวลี แสงสว่าง', 'นงรัก รินริโก',
+            'อริริษา อารีรมย์', 'ประไพพิศ อารีรมย์', 'นารอน สุวรรณา', 'นันทนา ทวีวงศ์',
+            'คมคาย ศรีเนตร', 'วรรณา สดใส', 'วิภาดา มณีจันทร์', 'กัญญารัตน์ ชัยศรี',
+            'สิริพร พรมดี', 'ปวีณา ลาสา', 'ศรีสุดา มะลิวัลย์', 'อัญชลี มุขธรรม',
+            'สุวนิตย์ งามเถื่อน', 'พินิจ ผลพันธ์', 'ฉวี บุญสนิท', 'อรัญญา นันทะวงศ์',
+            'หนูกาญจน์', 'จารุวรรณ์ หวังชื่น', 'นายแสงตะวัน ชาวเขา'
+          ];
+          const saved = safeStorage.getJSON('hospital_waste_recorders', null);
+          if (Array.isArray(saved) && saved.length > 0) {
+            const cleaned = [];
+            for (const s of saved) {
+              const nm = String(s || '').trim().replace(/\s+/g, ' ');
+              if (nm && !cleaned.includes(nm)) cleaned.push(nm);
+            }
+            if (cleaned.length > 0) return cleaned;
+          }
+          return [...defaults];
+        })(),
+        showManageRecordersModal: false,
 
         // เกณฑ์เฉลี่ยรายแผนก 50 แผนก สำหรับปี 2569 รวมขยะทั่วไป ~793.7 กก./วัน (เดือนละ 22,000 - 26,000 กก.) และขยะอินทรีย์ ~273.7 กก./วัน
         // แผนกใหญ่ (IPD วอร์ดใหญ่, ผ่าตัด, ER, ICU, ยา, ธุรการ, ซ่อมบำรุง) มีน้ำหนักสูง แผนกเล็กมีน้ำหนักลดหลั่นตามขนาดและภาระงานจริง
@@ -5721,6 +6166,36 @@
           return list;
         })(),
 
+        defaultSenderNames: [
+          'นายแสงตะวัน ชาวเขา',
+          'นายพงศ์สวัสดิ์ สีมาเมือง',
+          'นายชัชชัย ศรีโสภา',
+          'นายณัฐพงษ์ มณีขาว',
+          'นายเชนทร์ณฤทธิ์ สุวรรณรัตน์'
+        ],
+
+        senderNames: (() => {
+          const defaults = [
+            'นายแสงตะวัน ชาวเขา',
+            'นายพงศ์สวัสดิ์ สีมาเมือง',
+            'นายชัชชัย ศรีโสภา',
+            'นายณัฐพงษ์ มณีขาว',
+            'นายเชนทร์ณฤทธิ์ สุวรรณรัตน์'
+          ];
+          const saved = safeStorage.getJSON('hospital_waste_senders', null);
+          if (Array.isArray(saved) && saved.length > 0) {
+            const cleaned = [];
+            for (const s of saved) {
+              const name = String(s || '').trim().replace(/\s+/g, ' ');
+              if (name && !cleaned.includes(name)) cleaned.push(name);
+            }
+            if (cleaned.length > 0) return cleaned;
+          }
+          return [...defaults];
+        })(),
+
+        showManageSendersModal: false,
+
         backupHistory: safeStorage.getJSON('hospital_waste_backup_history', []),
         
         // ชุดสีแถวตามวันที่ของ รพ.สต. (เหลือง, ม่วง, ฟ้า, เขียว, ชมพู, ส้ม, บานเย็น ฯลฯ)
@@ -5827,7 +6302,8 @@
           shift: initTh.hour < 12 ? 'morning' : 'afternoon',
           recorded_time: initTh.hhmm,
           general_kg: '',
-          organic_kg: ''
+          organic_kg: '',
+          recorded_by: ''
         },
         subForm: {
           id: '',
@@ -6270,16 +6746,31 @@
                       this.deptBaselineMap[k].organic = Number(v.organic);
                     }
                     if (v.staff) this.deptBaselineMap[k].staff = v.staff;
+                    if (v.buildingGroup) this.deptBaselineMap[k].buildingGroup = v.buildingGroup;
                   } else {
                     this.deptBaselineMap[k] = {
                       mean: Number(v.mean) || 10.5,
                       organic: Number(v.organic) || 2.5,
-                      staff: v.staff || 'แสงตะวัน ชาวเขา'
+                      staff: v.staff || 'นายแสงตะวัน ชาวเขา',
+                      buildingGroup: v.buildingGroup || this.classifyBuildingGroup(k)
                     };
                   }
                 }
               }
             } catch(e) {}
+          }
+          // โหลดเกณฑ์แผนกใหม่/ปรับแต่งเฉพาะของผู้ใช้ (ไม่ถูกล้างโดยเช็คเก่า)
+          const userCustomBaselines = safeStorage.getJSON('hospital_waste_custom_dept_baselines', null);
+          if (userCustomBaselines && typeof userCustomBaselines === 'object') {
+            for (const [k, v] of Object.entries(userCustomBaselines)) {
+              if (!k || !v) continue;
+              this.deptBaselineMap[k] = {
+                mean: Number(v.mean) > 0 ? Number(v.mean) : (this.deptBaselineMap[k]?.mean || 10.0),
+                organic: Number(v.organic) > 0 ? Number(v.organic) : (this.deptBaselineMap[k]?.organic || 2.5),
+                staff: v.staff || this.deptBaselineMap[k]?.staff || 'นายแสงตะวัน ชาวเขา',
+                buildingGroup: v.buildingGroup || this.classifyBuildingGroup(k)
+              };
+            }
           }
           safeStorage.remove('auto_daily_gen');
           this.autoGenSettings.enableAutoDaily = false;
@@ -6287,6 +6778,9 @@
           if (this.currentTab === 'disposal' && !this.disposalMeta.disposal_no) {
             this.generateDisposalNo();
           }
+
+          // เตรียมการเชื่อมต่อ Supabase อัตโนมัติทันทีจากค่าที่ฝังไว้ใน index.html
+          this.getSupabaseClient();
 
           if (this.isLoggedIn) {
             this.onUserLoggedIn();
@@ -6381,6 +6875,151 @@
           this.years = list;
           safeStorage.set('hospital_waste_years', JSON.stringify(this.years));
           Swal.fire({ title: 'สำเร็จ', text: 'รีเซ็ตช่วงปี พ.ศ. 2565 - 2585 สำเร็จ', icon: 'success', timer: 1000, showConfirmButton: false });
+        },
+
+        // ==================== SENDER NAMES (รายชื่อผู้ส่งมอบขยะติดเชื้อ) ====================
+        getSenderOptions(currentVal) {
+          const list = Array.isArray(this.senderNames) && this.senderNames.length > 0
+            ? [...this.senderNames]
+            : [...this.defaultSenderNames];
+          const val = String(currentVal || '').trim();
+          if (val && !list.includes(val)) {
+            list.push(val);
+          }
+          return list;
+        },
+
+        saveSenderNames() {
+          safeStorage.set('hospital_waste_senders', JSON.stringify(this.senderNames));
+        },
+
+        async addNewSenderPrompt(targetObj = null, targetField = 'senderName') {
+          const { value: newName } = await Swal.fire({
+            title: 'เพิ่มรายชื่อผู้ส่งมอบใหม่',
+            input: 'text',
+            inputLabel: 'ระบุคำนำหน้า ชื่อ-นามสกุล ผู้ส่งมอบขยะติดเชื้อ',
+            inputPlaceholder: 'เช่น นายสมชาย ใจดี',
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกรายชื่อ',
+            cancelButtonText: 'ยกเลิก',
+            inputValidator: (val) => {
+              const clean = String(val || '').trim().replace(/\s+/g, ' ');
+              if (!clean) return 'กรุณากรอกชื่อ-นามสกุลผู้ส่งมอบ';
+              if (this.senderNames.some(n => n.toLowerCase() === clean.toLowerCase())) {
+                return `รายชื่อ "${clean}" มีอยู่ในระบบแล้ว`;
+              }
+            }
+          });
+
+          if (newName) {
+            const cleanName = String(newName).trim().replace(/\s+/g, ' ');
+            this.senderNames.push(cleanName);
+            this.saveSenderNames();
+            if (targetObj && targetField) {
+              targetObj[targetField] = cleanName;
+              this.$nextTick(() => {
+                targetObj[targetField] = cleanName;
+              });
+            }
+            Swal.fire({
+              title: 'เพิ่มรายชื่อสำเร็จ',
+              text: `เพิ่ม "${cleanName}" เข้าสู่รายการผู้ส่งมอบเรียบร้อยแล้ว`,
+              icon: 'success',
+              timer: 1200,
+              showConfirmButton: false
+            });
+            return cleanName;
+          }
+          return null;
+        },
+
+        async editSenderName(oldName) {
+          if (!this.isAdmin()) {
+            Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถแก้ไขรายชื่อผู้ส่งได้', 'warning');
+            return;
+          }
+          const idx = this.senderNames.indexOf(oldName);
+          if (idx === -1) return;
+
+          const { value: updated } = await Swal.fire({
+            title: 'แก้ไขรายชื่อผู้ส่งมอบ',
+            input: 'text',
+            inputValue: oldName,
+            inputPlaceholder: 'คำนำหน้า ชื่อ-นามสกุล',
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกการแก้ไข',
+            cancelButtonText: 'ยกเลิก',
+            inputValidator: (val) => {
+              const clean = String(val || '').trim().replace(/\s+/g, ' ');
+              if (!clean) return 'กรุณากรอกชื่อ-นามสกุลผู้ส่งมอบ';
+              if (clean !== oldName && this.senderNames.some(n => n.toLowerCase() === clean.toLowerCase())) {
+                return `รายชื่อ "${clean}" มีอยู่ในระบบแล้ว`;
+              }
+            }
+          });
+
+          if (updated) {
+            const cleanName = String(updated).trim().replace(/\s+/g, ' ');
+            this.senderNames.splice(idx, 1, cleanName);
+            this.saveSenderNames();
+            if (this.disposalMeta.senderName === oldName) {
+              this.$nextTick(() => { this.disposalMeta.senderName = cleanName; });
+            }
+            if (this.editDisposalDetailForm.sender_name === oldName) {
+              this.$nextTick(() => { this.editDisposalDetailForm.sender_name = cleanName; });
+            }
+            if (this.editDisposalHistoryForm.sender_name === oldName) {
+              this.$nextTick(() => { this.editDisposalHistoryForm.sender_name = cleanName; });
+            }
+            Swal.fire({ title: 'สำเร็จ', text: `แก้ไขรายชื่อเป็น "${cleanName}" เรียบร้อย`, icon: 'success', timer: 1000, showConfirmButton: false });
+          }
+        },
+
+        async deleteSenderName(name) {
+          if (!this.isAdmin()) {
+            Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถลบรายชื่อผู้ส่งได้', 'warning');
+            return;
+          }
+          if (this.senderNames.length <= 1) {
+            Swal.fire('ไม่อนุญาต', 'ต้องมีรายชื่อผู้ส่งมอบอย่างน้อย 1 รายชื่อในระบบ', 'warning');
+            return;
+          }
+          const res = await Swal.fire({
+            title: 'ลบรายชื่อผู้ส่งมอบ?',
+            text: `ยืนยันการลบ "${name}" ออกจากรายการดรอปดาวน์ (ไม่มีผลกับบิลที่บันทึกไปแล้ว)`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'ลบรายชื่อ',
+            cancelButtonText: 'ยกเลิก'
+          });
+          if (res.isConfirmed) {
+            this.senderNames = this.senderNames.filter(n => n !== name);
+            this.saveSenderNames();
+            if (this.disposalMeta.senderName === name) {
+              this.disposalMeta.senderName = '';
+            }
+            Swal.fire({ title: 'สำเร็จ', text: `ลบ "${name}" เรียบร้อย`, icon: 'success', timer: 1000, showConfirmButton: false });
+          }
+        },
+
+        async resetDefaultSenders() {
+          if (!this.isAdmin()) {
+            Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถคืนค่ารายชื่อผู้ส่งได้', 'warning');
+            return;
+          }
+          const res = await Swal.fire({
+            title: 'คืนค่ารายชื่อผู้ส่งเริ่มต้น 5 ท่าน?',
+            text: 'ระบบจะคืนค่ารายชื่อผู้ส่งเริ่มต้นทั้ง 5 ท่านตามค่ามาตรฐาน',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันคืนค่า',
+            cancelButtonText: 'ยกเลิก'
+          });
+          if (res.isConfirmed) {
+            this.senderNames = [...this.defaultSenderNames];
+            this.saveSenderNames();
+            Swal.fire({ title: 'สำเร็จ', text: 'คืนค่ารายชื่อผู้ส่งเริ่มต้น 5 ท่านเรียบร้อยแล้ว', icon: 'success', timer: 1100, showConfirmButton: false });
+          }
         },
 
         resetAllFilters() {
@@ -6767,15 +7406,46 @@
           const list = this.filteredGeneralWaste() || [];
           let totalGen = 0;
           let totalOrg = 0;
+          const daySet = new Set();
+          const deptSet = new Set();
+          const monthSet = new Set();
           for (let i = 0; i < list.length; i++) {
-            totalGen += Number(list[i].general_kg) || 0;
-            totalOrg += Number(list[i].organic_kg) || 0;
+            const row = list[i];
+            totalGen += Number(row.general_kg) || 0;
+            totalOrg += Number(row.organic_kg) || 0;
+            const cd = row._cleanDate || this.cleanDate(row.waste_date);
+            if (cd) {
+              daySet.add(cd);
+              if (cd.length >= 7) monthSet.add(cd.substring(0, 7));
+            }
+            if (row.department_id) deptSet.add(String(row.department_id));
           }
+          const uniqueDays = daySet.size;
+          const uniqueDepts = deptSet.size;
+          const uniqueMonths = monthSet.size;
+          const totalAll = totalGen + totalOrg;
+          const avgGenDay = uniqueDays > 0 ? (totalGen / uniqueDays) : 0;
+          const avgOrgDay = uniqueDays > 0 ? (totalOrg / uniqueDays) : 0;
+          const avgAllDay = uniqueDays > 0 ? (totalAll / uniqueDays) : 0;
+          const avgGenMonth = uniqueDays >= 28 && uniqueMonths > 0 ? (totalGen / uniqueMonths) : (avgGenDay * 30);
+          const avgOrgMonth = uniqueDays >= 28 && uniqueMonths > 0 ? (totalOrg / uniqueMonths) : (avgOrgDay * 30);
+          const avgAllMonth = avgGenMonth + avgOrgMonth;
           cache.general = {
             count: list.length,
+            uniqueDays,
+            uniqueDepts,
+            uniqueMonths,
             totalGeneral: totalGen,
             totalOrganic: totalOrg,
-            totalAll: totalGen + totalOrg
+            totalAll,
+            avgGeneralPerDay: avgGenDay,
+            avgOrganicPerDay: avgOrgDay,
+            avgTotalPerDay: avgAllDay,
+            avgGeneralPerMonth: avgGenMonth,
+            avgOrganicPerMonth: avgOrgMonth,
+            avgTotalPerMonth: avgAllMonth,
+            avgGeneralPerRecord: list.length > 0 ? (totalGen / list.length) : 0,
+            avgOrganicPerRecord: list.length > 0 ? (totalOrg / list.length) : 0
           };
           return cache.general;
         },
@@ -7738,19 +8408,22 @@
         },
 
         async onUserLoggedIn() {
-          // ✅ Fast Login: เข้าสู่ระบบทันที ไม่รอข้อมูล
+          // ✅ Fast Login: เข้าสู่ระบบทันที ไม่รอข้อมูล และเชื่อมต่อ Supabase อัตโนมัติจากค่าที่ฝังใน index.html
           this.showLoader(false);
 
-          if (this.dbConfig.url && this.dbConfig.anonKey) {
-            // เชื่อมต่อ Supabase ใน background แบบไม่ block UI
-            this.connectAndLoadBackground();
-          } else {
-            this.initMockDatabase();
-            this.recalculateAllStats();
+          if (!this.dbConfig.url || !this.dbConfig.anonKey) {
+            this.dbConfig.url = EMBEDDED_SUPABASE_URL;
+            this.dbConfig.anonKey = EMBEDDED_SUPABASE_ANON_KEY;
           }
+          this.connectAndLoadBackground();
         },
 
-        async connectAndLoadBackground() {
+        async connectAndLoadBackground(hasRetriedEmbedded = false) {
+          const cleanUrl = String(this.dbConfig.url || EMBEDDED_SUPABASE_URL).trim().replace(/\/+$/, '');
+          const cleanKey = String(this.dbConfig.anonKey || EMBEDDED_SUPABASE_ANON_KEY).trim();
+          this.dbConfig.url = cleanUrl || EMBEDDED_SUPABASE_URL;
+          this.dbConfig.anonKey = cleanKey || EMBEDDED_SUPABASE_ANON_KEY;
+
           try {
             this.sbClient = supabase.createClient(this.dbConfig.url, this.dbConfig.anonKey);
 
@@ -7782,8 +8455,8 @@
             this.isDbConnected = true;
             this.showDbConfigModal = false;
 
-            safeStorage.set('sb_url', this.dbConfig.url);
-            safeStorage.set('sb_anon', this.dbConfig.anonKey);
+            safeStorage.set(WASTE_SB_URL_KEY, this.dbConfig.url);
+            safeStorage.set(WASTE_SB_ANON_KEY, this.dbConfig.anonKey);
 
             if (subFull !== null) {
               this.subdistrictRecords = this.prepareRecords('infectious_subdistricts', subFull);
@@ -7820,6 +8493,15 @@
             }, 200);
 
           } catch (err) {
+            // หากค่าที่เคยบันทึกไว้เองเชื่อมต่อไม่สำเร็จ ให้สลับกลับไปใช้ค่าหลักที่ฝังใน index.html อัตโนมัติ
+            if (!hasRetriedEmbedded && (this.dbConfig.url !== EMBEDDED_SUPABASE_URL || this.dbConfig.anonKey !== EMBEDDED_SUPABASE_ANON_KEY)) {
+              console.warn('Saved custom Supabase config failed, falling back to embedded index.html config:', err);
+              safeStorage.remove(WASTE_SB_URL_KEY);
+              safeStorage.remove(WASTE_SB_ANON_KEY);
+              this.dbConfig.url = EMBEDDED_SUPABASE_URL;
+              this.dbConfig.anonKey = EMBEDDED_SUPABASE_ANON_KEY;
+              return this.connectAndLoadBackground(true);
+            }
             console.error('Supabase connection/load error:', err);
             this.isDbConnected = false;
             this.initMockDatabase();
@@ -8094,6 +8776,9 @@
         },
 
         async connectSupabase(autoConnect = false) {
+          this.dbConfig.url = String(this.dbConfig.url || EMBEDDED_SUPABASE_URL).trim().replace(/\/+$/, '');
+          this.dbConfig.anonKey = String(this.dbConfig.anonKey || EMBEDDED_SUPABASE_ANON_KEY).trim();
+
           if (!this.dbConfig.url || !this.dbConfig.anonKey) {
             if (!autoConnect) Swal.fire('คำแนะนำ', 'กรุณากรอก URL และ Anon Key ของ Supabase', 'info');
             return;
@@ -8104,11 +8789,20 @@
             const { error } = await this.sbClient.from('ref_bins').select('id').limit(1);
             if (error) throw error;
 
-            safeStorage.set('sb_url', this.dbConfig.url);
-            safeStorage.set('sb_anon', this.dbConfig.anonKey);
+            safeStorage.set(WASTE_SB_URL_KEY, this.dbConfig.url);
+            safeStorage.set(WASTE_SB_ANON_KEY, this.dbConfig.anonKey);
             this.isDbConnected = true;
             this.showDbConfigModal = false;
             await this.connectAndLoadBackground();
+            if (!autoConnect) {
+              Swal.fire({
+                title: 'เชื่อมต่อ Supabase สำเร็จ',
+                text: `เชื่อมต่อกับ ${this.dbConfig.url} เรียบร้อยแล้ว`,
+                icon: 'success',
+                timer: 1300,
+                showConfirmButton: false
+              });
+            }
           } catch (err) {
             console.error(err);
             this.isDbConnected = false;
@@ -8125,6 +8819,15 @@
               });
             }
           }
+        },
+
+        async resetEmbeddedSupabaseConfig() {
+          safeStorage.remove(WASTE_SB_URL_KEY);
+          safeStorage.remove(WASTE_SB_ANON_KEY);
+          this.dbConfig.url = EMBEDDED_SUPABASE_URL;
+          this.dbConfig.anonKey = EMBEDDED_SUPABASE_ANON_KEY;
+          this.sbClient = null;
+          await this.connectSupabase(false);
         },
 
         async fetchAllDataFromSupabase() {
@@ -9584,15 +10287,19 @@
           const matchingComp = (this.refCompanies || []).find(c => String(c.company_name) === String(compName) || String(c.id) === String(compName));
           const compId = matchingComp ? matchingComp.id : compName;
 
+          const loadedSenderName = String((history && history.sender_name) || (bins[0] && bins[0].sender_name) || 'นายแสงตะวัน ชาวเขา').trim();
           this.disposalMeta = {
             companyId: compId,
-            senderName: (history && history.sender_name) || (bins[0] && bins[0].sender_name) || (this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา'),
+            senderName: loadedSenderName,
             photoUrl1: (history && checkValidPhotoUrl(history.photo_url_1)) ? history.photo_url_1 : '',
             photoUrl2: (history && checkValidPhotoUrl(history.photo_url_2)) ? history.photo_url_2 : '',
             weighingLink: (history && history.weighing_link) || '',
             current_date: cleanD,
             disposal_no: disposalNo
           };
+          this.$nextTick(() => {
+            this.disposalMeta.senderName = loadedSenderName;
+          });
 
           this.photoName1 = checkValidPhotoUrl(this.disposalMeta.photoUrl1) ? 'มีรูปภาพเดิม' : '';
           this.photoName2 = checkValidPhotoUrl(this.disposalMeta.photoUrl2) ? 'มีรูปภาพเดิม' : '';
@@ -9662,6 +10369,10 @@
             Swal.fire('คำเตือน', 'กรุณาระบุบริษัทรับกำจัดขยะ', 'warning');
             return;
           }
+          if (!(this.disposalMeta.senderName || '').trim()) {
+            Swal.fire('คำเตือน', 'กรุณาเลือกชื่อผู้ส่งมอบขยะติดเชื้อ', 'warning');
+            return;
+          }
 
           const isEdit = Boolean(this.isEditingDisposalBill && (this.editingDisposalBillNo || this.originalEditingDisposalBillNo));
           const originalBillNo = (this.originalEditingDisposalBillNo || this.editingDisposalBillNo || '').trim();
@@ -9674,7 +10385,7 @@
 
           const company = (this.refCompanies || []).find(c => String(c.id) === String(this.disposalMeta.companyId) || String(c.company_name) === String(this.disposalMeta.companyId));
           const companyName = company ? company.company_name : (this.disposalMeta.companyId || 'บริษัท โชติภูกรณ์พิบูลย์ จำกัด');
-          const sender = this.disposalMeta.senderName || (this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา');
+          const sender = this.disposalMeta.senderName.trim();
           const recorder = this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา';
           const nowThIso = THTime.nowIso();
           const cleanBillDate = this.parseAndFormatDate(this.disposalMeta.current_date || THTime.todayIso()) || THTime.todayIso();
@@ -10020,10 +10731,12 @@
             net_weight: parseFloat(nw.toFixed(2)),
             disposal_cost: parseFloat(cost.toFixed(2)),
             company_name: row.company_name || this.getCompanyName(row.company_id) || '',
-            sender_name: row.sender_name || (this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา'),
+            sender_name: String(row.sender_name || 'นายแสงตะวัน ชาวเขา').trim(),
             recorded_by: row.recorded_by || (this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา')
           };
+          const detailSender = this.editDisposalDetailForm.sender_name;
           this.showEditDisposalDetailModal = true;
+          this.$nextTick(() => { this.editDisposalDetailForm.sender_name = detailSender; });
         },
 
         onEditDetailBinSelected() {
@@ -10145,7 +10858,7 @@
             total_bin_weight: totBin,
             total_net_weight: parseFloat(totNet.toFixed(2)),
             total_cost: parseFloat(totCost.toFixed(2)),
-            sender_name: hist.sender_name || (this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา'),
+            sender_name: String(hist.sender_name || 'นายแสงตะวัน ชาวเขา').trim(),
             recorded_by: hist.recorded_by || (this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา'),
             photo_url_1: checkValidPhotoUrl(hist.photo_url_1) ? hist.photo_url_1 : '',
             photo_url_2: checkValidPhotoUrl(hist.photo_url_2) ? hist.photo_url_2 : '',
@@ -10154,7 +10867,9 @@
           };
           this.editPhotoName1 = checkValidPhotoUrl(this.editDisposalHistoryForm.photo_url_1) ? 'มีรูปภาพเดิม' : '';
           this.editPhotoName2 = checkValidPhotoUrl(this.editDisposalHistoryForm.photo_url_2) ? 'มีรูปภาพเดิม' : '';
+          const histSender = this.editDisposalHistoryForm.sender_name;
           this.showEditDisposalHistoryModal = true;
+          this.$nextTick(() => { this.editDisposalHistoryForm.sender_name = histSender; });
         },
 
         async uploadEditPhoto(event, slot) {
@@ -10464,7 +11179,7 @@
                   <div>• <strong>รวมรายการทั้งหมด:</strong> <strong class="text-amber-400 font-extrabold text-sm">${totalRecords.toLocaleString()} รายการ</strong></div>
                 </div>
                 <div class="p-2 bg-slate-950 rounded-xl text-[11px] text-slate-400 border border-slate-800">
-                  💡 ระบบจะกระจายน้ำหนักเฉลี่ยตามเกณฑ์ปี 2569 (+3% ต่อปี) ช่วงเช้า ~60% และบ่าย ~40% บันทึกตรงเข้า Supabase ตามเวลาประเทศไทย (UTC+7)
+                  💡 ระบบจะกระจายน้ำหนักเฉลี่ยตามเกณฑ์ปี 2569 (+3% ต่อปี) และเพิ่มพิเศษปี 2570+ (+${this.expansion2570Settings.otherBoostPct}% ถึง +${this.expansion2570Settings.opd5BoostPct}%) รองรับตึกใหม่ OPD 5 ชั้น & ตึกสนับสนุน 8 ชั้น ช่วงเช้า ~60% และบ่าย ~40% บันทึกตรงเข้า Supabase ตามเวลาประเทศไทย (UTC+7)
                 </div>
               </div>
             `,
@@ -10573,25 +11288,434 @@
           });
         },
 
-        getDepartmentAutoWeight(deptId, deptName, targetDateStr) {
+        // ==================== 2570 NEW BUILDING EXPANSION & RECORDER/DEPT MANAGEMENT ====================
+        classifyBuildingGroup(deptName) {
+          const name = String(deptName || '').trim();
+          if (this.deptBaselineMap && this.deptBaselineMap[name] && this.deptBaselineMap[name].buildingGroup) {
+            return this.deptBaselineMap[name].buildingGroup;
+          }
+          const lower = name.toLowerCase();
+          // 1. ตึกใหม่ OPD 5 ชั้น (+3.0%)
+          if (
+            lower.includes('opd') || name.includes('5 ชั้น') || name.includes('ตึก OPD') ||
+            name.includes('คลินิก') || name.includes('คลินิค') || name.includes('ห้องจ่ายยา') ||
+            name.includes('ห้องยา') || lower.includes('lab') || name.includes('แลบ') || name.includes('แล็บ') ||
+            lower.includes('x-ray') || lower.includes('ct scan') || name.includes('ทันตกรรม') ||
+            name.includes('เวชกรรมสังคม') || name.includes('กายภาพ') || name.includes('แพทย์แผนไทย') ||
+            name.includes('สปาร์') || name.includes('จิตเวช') || name.includes('ฉุกเฉิน') || lower.includes('er')
+          ) {
+            return 'opd5';
+          }
+          // 2. ตึกสนับสนุน 8 ชั้น (+2.5%)
+          if (
+            name.includes('สนับสนุน') || name.includes('8 ชั้น') || name.includes('ธุรการ') ||
+            name.includes('พรส') || name.includes('ประกัน') || name.includes('องค์กรแพทย์') ||
+            name.includes('พัสดุ') || name.includes('จ่ายกลาง') || name.includes('คลังยา') ||
+            name.includes('ซ่อมบำรุง') || name.includes('โภชนาการ') || name.includes('โรงอาหาร') ||
+            name.includes('ซักรีด') || name.includes('จุดรวม') || name.includes('จุดตึก') ||
+            name.includes('วิหาร') || name.includes('สำนักงาน') || name.includes('คลัง')
+          ) {
+            return 'support8';
+          }
+          // 3. หอผู้ป่วยในและแผนกอื่นๆ (+1.5%)
+          return 'other';
+        },
+
+        getBuildingExpansion2570Boost(deptName, targetYearBE) {
+          const cfg = this.expansion2570Settings || { enabled: true, startYearBE: 2570, opd5BoostPct: 3.0, support8BoostPct: 2.5, otherBoostPct: 1.5 };
+          if (!cfg.enabled) return 0;
+          const startBE = Number(cfg.startYearBE) || 2570;
+          if (Number(targetYearBE) < startBE) return 0;
+          const group = this.classifyBuildingGroup(deptName);
+          if (group === 'opd5') return Math.max(0, Number(cfg.opd5BoostPct) || 0) / 100;
+          if (group === 'support8') return Math.max(0, Number(cfg.support8BoostPct) || 0) / 100;
+          return Math.max(0, Number(cfg.otherBoostPct) || 0) / 100;
+        },
+
+        saveExpansion2570Settings() {
+          this.expansion2570Settings.opd5BoostPct = Math.min(10, Math.max(0, Number(this.expansion2570Settings.opd5BoostPct || 0)));
+          this.expansion2570Settings.support8BoostPct = Math.min(10, Math.max(0, Number(this.expansion2570Settings.support8BoostPct || 0)));
+          this.expansion2570Settings.otherBoostPct = Math.min(10, Math.max(0, Number(this.expansion2570Settings.otherBoostPct || 0)));
+          safeStorage.set('hospital_waste_expansion_2570', JSON.stringify(this.expansion2570Settings));
+          if (this.showAutoGenModal) this.previewAutoGenData();
+        },
+
+        get2570ForecastSummary() {
+          const depts = (this.refDepartments && this.refDepartments.length > 0)
+            ? this.refDepartments
+            : Object.keys(this.deptBaselineMap).slice(0, 50).map(k => ({ id: k, department_name: k }));
+          let gen2569 = 0, org2569 = 0;
+          let gen2570Base = 0, org2570Base = 0;
+          let gen2570 = 0, org2570 = 0;
+          const baseGrowth = 1 + (this.hospitalProfile?.annualGrowthRate ?? 0.030);
+
+          for (let i = 0; i < depts.length; i++) {
+            const d = depts[i];
+            const w69 = this.getDepartmentAutoWeight(d.id, d.department_name, '2026-06-15', 2569, false);
+            const w70 = this.getDepartmentAutoWeight(d.id, d.department_name, '2027-06-15', 2570, false);
+            gen2569 += w69.general_kg;
+            org2569 += w69.organic_kg;
+            gen2570Base += w69.general_kg * baseGrowth;
+            org2570Base += w69.organic_kg * baseGrowth;
+            gen2570 += w70.general_kg;
+            org2570 += w70.organic_kg;
+          }
+          return {
+            deptCount: depts.length,
+            gen2569Daily: gen2569,
+            org2569Daily: org2569,
+            gen2569Monthly: gen2569 * 30,
+            org2569Monthly: org2569 * 30,
+            gen2570Daily: gen2570,
+            org2570Daily: org2570,
+            gen2570Monthly: gen2570 * 30,
+            org2570Monthly: org2570 * 30,
+            effectiveGenExtraPct: gen2570Base > 0 ? ((gen2570 / gen2570Base) - 1) * 100 : 0,
+            effectiveOrgExtraPct: org2570Base > 0 ? ((org2570 / org2570Base) - 1) * 100 : 0
+          };
+        },
+
+        getAutoGenPreviewStats() {
+          const rows = this.autoGenPreviewRows || [];
+          if (rows.length === 0) return { avgGenPerDay: 0, avgOrgPerDay: 0 };
+          let g = 0, o = 0;
+          const days = new Set();
+          for (let i = 0; i < rows.length; i++) {
+            g += Number(rows[i].general_kg) || 0;
+            o += Number(rows[i].organic_kg) || 0;
+            if (rows[i].waste_date) days.add(rows[i].waste_date);
+          }
+          const dCnt = Math.max(1, days.size);
+          return { avgGenPerDay: g / dCnt, avgOrgPerDay: o / dCnt };
+        },
+
+        getRecorderOptions(currentVal) {
+          const list = Array.isArray(this.recorderNames) && this.recorderNames.length > 0
+            ? [...this.recorderNames]
+            : [...this.defaultRecorderNames];
+          const val = String(currentVal || '').trim();
+          if (val && !list.includes(val)) list.push(val);
+          return list;
+        },
+
+        saveRecorderNames() {
+          safeStorage.set('hospital_waste_recorders', JSON.stringify(this.recorderNames));
+        },
+
+        async addNewRecorderPrompt(targetObj = null, targetField = 'recorded_by') {
+          const { value: newName } = await Swal.fire({
+            title: 'เพิ่มรายชื่อผู้บันทึกใหม่',
+            input: 'text',
+            inputLabel: 'ระบุชื่อ-นามสกุล เจ้าหน้าที่ผู้บันทึกข้อมูลขยะทั่วไป/อินทรีย์',
+            inputPlaceholder: 'เช่น นางสาวสมหญิง ใจดี',
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกรายชื่อ',
+            cancelButtonText: 'ยกเลิก',
+            inputValidator: (val) => {
+              const clean = String(val || '').trim().replace(/\s+/g, ' ');
+              if (!clean) return 'กรุณากรอกชื่อ-นามสกุลผู้บันทึก';
+              if (this.recorderNames.some(n => n.toLowerCase() === clean.toLowerCase())) {
+                return `รายชื่อ "${clean}" มีอยู่ในระบบแล้ว`;
+              }
+            }
+          });
+          if (newName) {
+            const cleanName = String(newName).trim().replace(/\s+/g, ' ');
+            this.recorderNames.push(cleanName);
+            this.saveRecorderNames();
+            if (targetObj && targetField) {
+              targetObj[targetField] = cleanName;
+              this.$nextTick(() => { targetObj[targetField] = cleanName; });
+            }
+            Swal.fire({ title: 'เพิ่มผู้บันทึกสำเร็จ', text: `เพิ่ม "${cleanName}" เข้าสู่รายการเรียบร้อยแล้ว`, icon: 'success', timer: 1200, showConfirmButton: false });
+            return cleanName;
+          }
+          return null;
+        },
+
+        async editRecorderName(oldName) {
+          if (!this.isAdmin()) {
+            Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถแก้ไขรายชื่อผู้บันทึกได้', 'warning');
+            return;
+          }
+          const idx = this.recorderNames.indexOf(oldName);
+          if (idx === -1) return;
+          const { value: updated } = await Swal.fire({
+            title: 'แก้ไขรายชื่อผู้บันทึก',
+            input: 'text',
+            inputValue: oldName,
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกการแก้ไข',
+            cancelButtonText: 'ยกเลิก',
+            inputValidator: (val) => {
+              const clean = String(val || '').trim().replace(/\s+/g, ' ');
+              if (!clean) return 'กรุณากรอกชื่อ-นามสกุลผู้บันทึก';
+              if (clean !== oldName && this.recorderNames.some(n => n.toLowerCase() === clean.toLowerCase())) {
+                return `รายชื่อ "${clean}" มีอยู่ในระบบแล้ว`;
+              }
+            }
+          });
+          if (updated) {
+            const cleanName = String(updated).trim().replace(/\s+/g, ' ');
+            this.recorderNames.splice(idx, 1, cleanName);
+            this.saveRecorderNames();
+            if (this.genWasteForm.recorded_by === oldName) {
+              this.$nextTick(() => { this.genWasteForm.recorded_by = cleanName; });
+            }
+            Swal.fire({ title: 'สำเร็จ', text: `แก้ไขรายชื่อเป็น "${cleanName}" เรียบร้อย`, icon: 'success', timer: 1000, showConfirmButton: false });
+          }
+        },
+
+        async deleteRecorderName(name) {
+          if (!this.isAdmin()) {
+            Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถลบรายชื่อผู้บันทึกได้', 'warning');
+            return;
+          }
+          if (this.recorderNames.length <= 1) {
+            Swal.fire('ไม่อนุญาต', 'ต้องมีรายชื่อผู้บันทึกอย่างน้อย 1 รายชื่อในระบบ', 'warning');
+            return;
+          }
+          const res = await Swal.fire({
+            title: 'ลบรายชื่อผู้บันทึก?',
+            text: `ยืนยันการลบ "${name}" ออกจากรายการดรอปดาวน์ (ไม่มีผลกับข้อมูลที่บันทึกไปแล้ว)`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'ลบรายชื่อ',
+            cancelButtonText: 'ยกเลิก'
+          });
+          if (res.isConfirmed) {
+            this.recorderNames = this.recorderNames.filter(n => n !== name);
+            this.saveRecorderNames();
+            if (this.genWasteForm.recorded_by === name) this.genWasteForm.recorded_by = '';
+            Swal.fire({ title: 'สำเร็จ', text: `ลบ "${name}" เรียบร้อย`, icon: 'success', timer: 1000, showConfirmButton: false });
+          }
+        },
+
+        async resetDefaultRecorders() {
+          if (!this.isAdmin()) {
+            Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถคืนค่ารายชื่อผู้บันทึกได้', 'warning');
+            return;
+          }
+          const res = await Swal.fire({
+            title: 'คืนค่ารายชื่อผู้บันทึกเริ่มต้น?',
+            text: 'ระบบจะคืนค่ารายชื่อเจ้าหน้าที่ผู้บันทึกทั้งหมดตามค่ามาตรฐาน',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันคืนค่า',
+            cancelButtonText: 'ยกเลิก'
+          });
+          if (res.isConfirmed) {
+            this.recorderNames = [...this.defaultRecorderNames];
+            this.saveRecorderNames();
+            Swal.fire({ title: 'สำเร็จ', text: 'คืนค่ารายชื่อผู้บันทึกเริ่มต้นเรียบร้อยแล้ว', icon: 'success', timer: 1100, showConfirmButton: false });
+          }
+        },
+
+        generateNextDepartmentId() {
+          let maxNum = 0;
+          for (const d of (this.refDepartments || [])) {
+            const m = String(d.id || '').match(/^DEP-(\d+)$/i);
+            if (m) {
+              const n = parseInt(m[1], 10);
+              if (n > maxNum) maxNum = n;
+            }
+          }
+          return `DEP-${String(maxNum + 1).padStart(3, '0')}`;
+        },
+
+        saveUserCustomBaselineEntry(deptName, entry) {
+          const saved = safeStorage.getJSON('hospital_waste_custom_dept_baselines', {}) || {};
+          saved[deptName] = entry;
+          safeStorage.set('hospital_waste_custom_dept_baselines', JSON.stringify(saved));
+        },
+
+        loadDeptBaselineIntoForm(dept) {
+          const name = String(dept.department_name || '').trim();
+          const cur = this.deptBaselineMap[name] || {};
+          const w69 = this.getDepartmentAutoWeight(dept.id, name, '2026-06-15', 2569, false);
+          this.newDeptBaselineForm = {
+            name,
+            buildingGroup: cur.buildingGroup || this.classifyBuildingGroup(name),
+            mean: Number((cur.mean || w69.general_kg).toFixed(1)),
+            organic: Number((cur.organic || w69.organic_kg).toFixed(1)),
+            staff: cur.staff || this.getDepartmentAutoStaff(dept.id, name)
+          };
+        },
+
+        async registerDepartmentAndBaseline({ name, buildingGroup = 'opd5', mean = 10.0, organic = 2.5, staff = '' }, autoSelectOnGenForm = false) {
+          const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+          if (!cleanName) return null;
+          const cleanStaff = String(staff || '').trim().replace(/\s+/g, ' ') || 'นายแสงตะวัน ชาวเขา';
+          const numMean = Number(mean) > 0 ? Number(Number(mean).toFixed(2)) : 10.0;
+          const numOrg = Number(organic) > 0 ? Number(Number(organic).toFixed(2)) : 2.5;
+          const cleanGroup = ['opd5', 'support8', 'other'].includes(buildingGroup) ? buildingGroup : this.classifyBuildingGroup(cleanName);
+
+          // 1. บันทึกชื่อผู้บันทึกใหม่เข้าดรอปดาวน์อัตโนมัติหากยังไม่มี
+          if (cleanStaff && !this.recorderNames.some(r => r.toLowerCase() === cleanStaff.toLowerCase())) {
+            this.recorderNames.push(cleanStaff);
+            this.saveRecorderNames();
+          }
+
+          // 2. อัปเดตเกณฑ์น้ำหนักเฉลี่ยและกลุ่มอาคาร
+          const baselineEntry = { mean: numMean, organic: numOrg, staff: cleanStaff, buildingGroup: cleanGroup };
+          this.deptBaselineMap[cleanName] = baselineEntry;
+          this.saveUserCustomBaselineEntry(cleanName, baselineEntry);
+
+          // 3. ตรวจสอบว่ามีใน ref_departments แล้วหรือยัง ถ้ายังไม่มีให้บันทึกลง Supabase ref_departments
+          let existingDept = (this.refDepartments || []).find(d => String(d.department_name || '').trim().toLowerCase() === cleanName.toLowerCase());
+          if (!existingDept) {
+            const newId = this.generateNextDepartmentId();
+            const payload = { id: newId, department_name: cleanName };
+            if (this.isDbConnected && this.sbClient) {
+              const { error } = await this.sbClient.from('ref_departments').insert([payload]);
+              if (error) throw error;
+              await this.refreshSingleTable('ref_departments');
+              existingDept = (this.refDepartments || []).find(d => String(d.department_name || '').trim().toLowerCase() === cleanName.toLowerCase()) || payload;
+            } else {
+              this.refDepartments.push(payload);
+              this.rebuildRefMaps();
+              existingDept = payload;
+            }
+          }
+
+          if (autoSelectOnGenForm && existingDept) {
+            this.genWasteForm.department_id = existingDept.id;
+            this.genWasteForm.recorded_by = cleanStaff;
+            this.$nextTick(() => {
+              this.genWasteForm.department_id = existingDept.id;
+              this.genWasteForm.recorded_by = cleanStaff;
+              this.onGenWasteDeptSelected(true);
+            });
+          }
+          return existingDept;
+        },
+
+        async saveCustomDeptBaseline() {
+          const cleanName = String(this.newDeptBaselineForm.name || '').trim();
+          if (!cleanName) {
+            Swal.fire('คำแนะนำ', 'กรุณาระบุชื่อแผนก/หน่วยงาน', 'warning');
+            return;
+          }
+          this.showLoader(true, 'กำลังบันทึกเกณฑ์แผนกและอัปเดตฐานข้อมูล...');
+          try {
+            await this.registerDepartmentAndBaseline({
+              name: cleanName,
+              buildingGroup: this.newDeptBaselineForm.buildingGroup,
+              mean: this.newDeptBaselineForm.mean || 10.0,
+              organic: this.newDeptBaselineForm.organic || 2.5,
+              staff: this.newDeptBaselineForm.staff
+            }, false);
+            this.newDeptBaselineForm = { name: '', buildingGroup: 'opd5', mean: '', organic: '', staff: '' };
+            Swal.fire({ title: 'บันทึกเกณฑ์แผนกสำเร็จ', text: `อัปเดตแผนก "${cleanName}" เข้าสู่ระบบเรียบร้อยแล้ว`, icon: 'success', timer: 1400, showConfirmButton: false });
+          } catch (err) {
+            console.error('saveCustomDeptBaseline error:', err);
+            Swal.fire('ล้มเหลว', err.message || 'ไม่สามารถบันทึกแผนกใหม่ได้', 'error');
+          } finally {
+            this.showLoader(false);
+          }
+        },
+
+        async addNewDepartmentWithBaselinePrompt(autoSelectOnGenForm = false) {
+          const recorderOptsHtml = this.recorderNames
+            .map(n => `<option value="${String(n).replace(/"/g, '&quot;')}">${String(n).replace(/</g, '&lt;')}</option>`)
+            .join('');
+
+          const { value: formVals } = await Swal.fire({
+            title: 'เพิ่มแผนก/หน่วยงานใหม่ในอนาคต',
+            html: `
+              <div class="text-left text-xs space-y-3 text-slate-200">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">ชื่อแผนก / หน่วยงานใหม่ *</label>
+                  <input id="swal-new-dept-name" type="text" placeholder="เช่น คลินิกเฉพาะทาง ตึก OPD ชั้น 5 หรือ งานพัสดุ ตึกสนับสนุน ชั้น 6" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">กลุ่มอาคาร (สำหรับคำนวณส่วนเพิ่มปี 2570+)</label>
+                  <select id="swal-new-dept-group" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-sky-300 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                    <option value="opd5">ตึกใหม่ OPD 5 ชั้น (+${this.expansion2570Settings.opd5BoostPct}%)</option>
+                    <option value="support8">ตึกสนับสนุน 8 ชั้น (+${this.expansion2570Settings.support8BoostPct}%)</option>
+                    <option value="other">หอผู้ป่วยใน / แผนกทั่วไป (+${this.expansion2570Settings.otherBoostPct}%)</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-blue-300 mb-1">ค่าเฉลี่ยขยะทั่วไป (กก./วัน)</label>
+                    <input id="swal-new-dept-gen" type="number" step="0.1" min="0.5" value="10.0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white text-right">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-emerald-300 mb-1">ค่าเฉลี่ยขยะอินทรีย์ (กก./วัน)</label>
+                    <input id="swal-new-dept-org" type="number" step="0.1" min="0.2" value="2.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white text-right">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-teal-300 mb-1">ผู้บันทึกประจำแผนก (เลือกหรือพิมพ์ชื่อใหม่ได้)</label>
+                  <input id="swal-new-dept-staff" type="text" list="swal-rec-list" placeholder="เลือกจากรายการ หรือพิมพ์ชื่อผู้บันทึกใหม่..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <datalist id="swal-rec-list">${recorderOptsHtml}</datalist>
+                </div>
+              </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'บันทึกแผนกใหม่',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#0284c7',
+            customClass: { popup: 'bg-[#0f172a] text-slate-200 border border-slate-800 rounded-3xl' },
+            preConfirm: () => {
+              const name = (document.getElementById('swal-new-dept-name')?.value || '').trim().replace(/\s+/g, ' ');
+              const buildingGroup = document.getElementById('swal-new-dept-group')?.value || 'opd5';
+              const mean = parseFloat(document.getElementById('swal-new-dept-gen')?.value || '10');
+              const organic = parseFloat(document.getElementById('swal-new-dept-org')?.value || '2.5');
+              const staff = (document.getElementById('swal-new-dept-staff')?.value || '').trim().replace(/\s+/g, ' ');
+              if (!name) {
+                Swal.showValidationMessage('กรุณากรอกชื่อแผนก/หน่วยงานใหม่');
+                return false;
+              }
+              return { name, buildingGroup, mean, organic, staff };
+            }
+          });
+
+          if (!formVals) return null;
+          this.showLoader(true, 'กำลังเพิ่มแผนกใหม่ลงฐานข้อมูล Supabase...');
+          try {
+            const created = await this.registerDepartmentAndBaseline(formVals, autoSelectOnGenForm);
+            Swal.fire({
+              title: 'เพิ่มแผนกใหม่สำเร็จ!',
+              text: `เพิ่ม "${formVals.name}" พร้อมเกณฑ์คำนวณอัตโนมัติเรียบร้อยแล้ว`,
+              icon: 'success',
+              timer: 1400,
+              showConfirmButton: false
+            });
+            return created;
+          } catch (err) {
+            console.error('addNewDepartmentWithBaselinePrompt error:', err);
+            Swal.fire('ล้มเหลว', err.message || 'ไม่สามารถเพิ่มแผนกใหม่ลงฐานข้อมูลได้', 'error');
+            return null;
+          } finally {
+            this.showLoader(false);
+          }
+        },
+
+        getDepartmentAutoWeight(deptId, deptName, targetDateStr, overrideYearBE = null, useJitter = true) {
           const name = String(deptName || this.getDeptName(deptId) || '').trim();
           
           let targetYearBE = THTime.nowParts().yearBE;
-          const cd = this.cleanDate(targetDateStr);
-          if (cd) {
-            const yCE = parseInt(cd.substring(0, 4), 10);
-            if (!isNaN(yCE)) targetYearBE = yCE > 2500 ? yCE : yCE + 543;
+          if (overrideYearBE && !isNaN(Number(overrideYearBE))) {
+            const ov = parseInt(overrideYearBE, 10);
+            targetYearBE = ov > 2500 ? ov : ov + 543;
+          } else {
+            const cd = this.cleanDate(targetDateStr);
+            if (cd) {
+              const yCE = parseInt(cd.substring(0, 4), 10);
+              if (!isNaN(yCE)) targetYearBE = yCE > 2500 ? yCE : yCE + 543;
+            }
           }
 
-          // 2. ข้อมูลเกณฑ์โมเดลโรงพยาบาล ๕๐ พรรษา มหาวชิราลงกรณ (ขนาด 330 เตียง, อัตราครองเตียง 82%, OPD 1,050 ราย/วัน, จนท. 760 คน)
-          // แนวโน้มการเกิดขยะเพิ่มขึ้นร้อยละ 3 ต่อปีในปี 2569 และ 2570
+          // 2. ข้อมูลเกณฑ์โมเดลโรงพยาบาล ๕๐ พรรษา มหาวชิราลงกรณ (ขนาด 330 เตียง + ขยายตึกใหม่ปี 2570)
           const hospProfile = this.hospitalProfile || {
-            totalBeds: 330,             // 330 เตียง
-            bedOccupancyRate: 0.82,     // อัตราการครองเตียงเฉลี่ย 82% (~270 เตียงครองจริง/วัน)
-            dailyOpdVisits: 1050,       // ผู้ป่วยนอกเฉลี่ย 1,050 ราย/วัน
-            totalStaff: 760,            // บุคลากรและเจ้าหน้าที่ รพ. 760 คน
-            baseYear: 2568,             // ปีฐานข้อมูล
-            annualGrowthRate: 0.030     // แนวโน้มการเติบโตของปริมาณขยะเพิ่มขึ้นร้อยละ 3 ในปี 69 และ 70
+            totalBeds: 330,
+            bedOccupancyRate: 0.82,
+            dailyOpdVisits: 1050,
+            totalStaff: 760,
+            baseYear: 2568,
+            annualGrowthRate: 0.030
           };
 
           // 3. ค้นหาเกณฑ์เฉลี่ยรายแผนกจาก deptBaselineMap (เกณฑ์ปี 2569 ปรับเทียบรวม 50 แผนก = ~793.7 กก./วัน เดือนละ 22,000 - 26,000 กก.)
@@ -10620,7 +11744,7 @@
             }
           }
 
-          // 3.3 กรณีเป็นแผนกใหม่ที่ไม่มีในเกณฑ์ จำแนกตามขนาดและประเภทหน่วยงาน (รพ. 330 เตียง สเกลปี 2569)
+          // 3.3 กรณีเป็นแผนกใหม่ที่ไม่มีในเกณฑ์ (รองรับตึกใหม่ OPD 5 ชั้น และตึกสนับสนุน 8 ชั้น)
           if (!matched) {
             if (name.includes('อายุรกรรม') || name.includes('อายุกรรม')) {
               baseMean = 45.0; baseOrg = 12.5;
@@ -10638,8 +11762,10 @@
               baseMean = 22.0; baseOrg = 3.5;
             } else if (name.includes('คลอด') || name.includes('LAB') || name.includes('แล็บ') || name.includes('จ่ายกลาง') || name.includes('พัสดุ')) {
               baseMean = 12.5; baseOrg = 2.4;
-            } else if (name.includes('OPD') || name.includes('ตรวจ') || name.includes('ทันตกรรม') || name.includes('คลินิก')) {
-              baseMean = 10.0; baseOrg = 2.4;
+            } else if (name.includes('5 ชั้น') || name.includes('ตึก OPD') || name.includes('OPD') || name.includes('ตรวจ') || name.includes('ทันตกรรม') || name.includes('คลินิก')) {
+              baseMean = 11.5; baseOrg = 2.8;
+            } else if (name.includes('สนับสนุน') || name.includes('8 ชั้น') || name.includes('สำนักงาน')) {
+              baseMean = 10.5; baseOrg = 2.4;
             } else if (name.includes('X-Ray') || name.includes('CT') || name.includes('ซักรีด') || name.includes('คลังยา') || name.includes('จิตเวช')) {
               baseMean = 6.8; baseOrg = 1.6;
             } else if (name.includes('กายภาพ') || name.includes('ประกัน') || name.includes('พรส')) {
@@ -10649,19 +11775,27 @@
             }
           }
 
-          // 4. คำนวณแนวโน้มการเติบโตตามปี พ.ศ. (เพิ่มขึ้นร้อยละ 3 ต่อปี สำหรับปี 69, 70 และปีถัดไป)
-          // ปี 2569 คือปีเกณฑ์หลัก (~793.7 กก./วัน เดือนละ 22,000 - 26,000 กก.)
+          // 4. คำนวณแนวโน้มการเติบโตตามปี พ.ศ. (+3% ต่อปีตั้งแต่ปีฐาน 2569)
+          //    และเพิ่มพิเศษอีก +1.5% ถึง +3.0% ตั้งแต่ปี 2570+ รองรับการเปิดตึกใหม่ OPD 5 ชั้น และตึกสนับสนุน 8 ชั้น
           const yearsAhead = targetYearBE - 2569;
-          const growthRate = hospProfile.annualGrowthRate || 0.030; // 3% YoY Growth
-          const growthFactor = Math.pow(1 + growthRate, yearsAhead);
+          const growthRate = hospProfile.annualGrowthRate ?? 0.030;
+          const expansion2570Boost = this.getBuildingExpansion2570Boost(name, targetYearBE);
+          const growthFactor = Math.pow(1 + growthRate, yearsAhead) * (1 + expansion2570Boost);
           baseMean = baseMean * growthFactor;
           baseOrg = baseOrg * growthFactor;
 
           if (baseMean <= 0) baseMean = 5.0;
           if (baseOrg <= 0) baseOrg = 1.0;
 
+          if (!useJitter) {
+            return {
+              general_kg: Math.max(0.5, Number(baseMean.toFixed(2))),
+              organic_kg: Math.max(0.2, Number(baseOrg.toFixed(2)))
+            };
+          }
+
           // 5. เพิ่มการกระจายตัวแบบสุ่มธรรมชาติในแต่ละวัน (Natural Daily Jitter ±5%)
-          const jitter = 0.95 + (Math.random() * 0.10); // 0.95 - 1.05
+          const jitter = 0.95 + (Math.random() * 0.10);
           let genKg = Number((baseMean * jitter).toFixed(1));
           let orgKg = Number((baseOrg * (0.95 + Math.random() * 0.10)).toFixed(1));
 
@@ -10841,8 +11975,8 @@
               }
 
               if (!committed) {
-                const url = this.dbConfig?.url || 'https://maazhpfkpbmnghjtjhhi.supabase.co';
-                const key = this.dbConfig?.anonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0';
+                const url = this.dbConfig?.url || EMBEDDED_SUPABASE_URL;
+                const key = this.dbConfig?.anonKey || EMBEDDED_SUPABASE_ANON_KEY;
                 const res = await fetch(`${url}/rest/v1/${dbTable}`, {
                   method: 'POST',
                   headers: {
@@ -10894,22 +12028,33 @@
           this.autoGenSettingsTab = 'daily';
         },
 
-        onGenWasteDeptSelected() {
+        onGenWasteDeptSelected(forceRecalc = false) {
           if (!this.genWasteForm.department_id) return;
           const deptId = this.genWasteForm.department_id;
           const deptName = this.getDeptName(deptId);
           const dClean = this.cleanDate(this.genWasteForm.waste_date) || THTime.todayIso();
-          const daily = this.getDepartmentAutoWeight(deptId, deptName, dClean);
+          const formYearBE = parseInt(this.genWasteForm.year, 10) || null;
+          const daily = this.getDepartmentAutoWeight(deptId, deptName, dClean, formYearBE, true);
           const isMorning = this.genWasteForm.shift === 'morning';
           const ratio = isMorning ? 0.60 : 0.40;
           const orgRatio = isMorning ? 0.52 : 0.48;
           
           this.genWasteForm.general_kg = Number((daily.general_kg * ratio).toFixed(2));
           this.genWasteForm.organic_kg = Number((daily.organic_kg * orgRatio).toFixed(2));
+
+          // กำหนดชื่อผู้บันทึกประจำแผนกให้อัตโนมัติ (กรณีลงข้อมูลใหม่หรือกดคำนวณเฉลี่ย)
+          if (!this.genWasteForm.id || forceRecalc) {
+            const autoStaff = this.getDepartmentAutoStaff(deptId, deptName);
+            if (autoStaff) {
+              this.genWasteForm.recorded_by = autoStaff;
+              this.$nextTick(() => { this.genWasteForm.recorded_by = autoStaff; });
+            }
+          }
         },
 
         resetDeptBaselinesToDefault() {
           safeStorage.remove('custom_dept_baselines');
+          safeStorage.remove('hospital_waste_custom_dept_baselines');
           this.deptBaselineMap = {
             // --- Inpatient Wards (หอผู้ป่วยใน - ผู้ป่วยใน 330 เตียง ขยะทั่วไป 18-53 กก./วัน, ขยะอินทรีย์ 5-15 กก./วัน) ---
             'อายุกรรมหญิง ชั้น 2': { mean: 51.0, organic: 14.0, staff: 'เดือนเพ็ญ แก่นสายศ' },
@@ -11229,6 +12374,9 @@
           const fallbackMo = dm ? (THAI_MONTHS[parseInt(dm[2], 10) - 1] || THAI_MONTHS[0]) : THAI_MONTHS[THTime.nowParts().monthIdx];
 
           const editId = this.genWasteForm.id ? String(this.genWasteForm.id).trim() : '';
+          const selectedRecorder = String(this.genWasteForm.recorded_by || '').trim()
+            || this.getDepartmentAutoStaff(this.genWasteForm.department_id, this.getDeptName(this.genWasteForm.department_id))
+            || (this.currentUser ? this.currentUser.username : 'นายแสงตะวัน ชาวเขา');
           const payload = {
             year: String(this.genWasteForm.year || fallbackYr),
             month: String(this.genWasteForm.month || fallbackMo),
@@ -11236,7 +12384,7 @@
             department_id: String(this.genWasteForm.department_id),
             general_kg: parseFloat(Number(this.genWasteForm.general_kg || 0).toFixed(2)),
             organic_kg: parseFloat(Number(this.genWasteForm.organic_kg || 0).toFixed(2)),
-            recorded_by: this.currentUser ? this.currentUser.username : 'แสงตะวัน ชาวเขา',
+            recorded_by: selectedRecorder,
             created_at: createdAtTh
           };
 
@@ -11291,7 +12439,8 @@
             shift: thNow.hour < 12 ? 'morning' : 'afternoon',
             recorded_time: thNow.hhmm,
             general_kg: '',
-            organic_kg: ''
+            organic_kg: '',
+            recorded_by: ''
           };
         },
 
@@ -11310,6 +12459,7 @@
             }
           }
           const cleanD = this.cleanDate(item.waste_date) || THTime.todayIso();
+          const loadedRecorder = String(item.recorded_by || '').trim();
           this.genWasteForm = {
             id: item.id || '',
             year: String(item.year || this.getCurrentBEYear()),
@@ -11319,8 +12469,12 @@
             shift: shift,
             recorded_time: time,
             general_kg: item.general_kg !== undefined && item.general_kg !== null ? item.general_kg : '',
-            organic_kg: item.organic_kg !== undefined && item.organic_kg !== null ? item.organic_kg : ''
+            organic_kg: item.organic_kg !== undefined && item.organic_kg !== null ? item.organic_kg : '',
+            recorded_by: loadedRecorder
           };
+          this.$nextTick(() => {
+            this.genWasteForm.recorded_by = loadedRecorder;
+          });
           this.scrollToTop();
         },
 
@@ -11753,8 +12907,8 @@
               }
 
               if (!committed) {
-                const url = this.dbConfig?.url || 'https://maazhpfkpbmnghjtjhhi.supabase.co';
-                const key = this.dbConfig?.anonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0';
+                const url = this.dbConfig?.url || EMBEDDED_SUPABASE_URL;
+                const key = this.dbConfig?.anonKey || EMBEDDED_SUPABASE_ANON_KEY;
 
                 const res = await fetch(`${url}/rest/v1/${dbTable}`, {
                   method: 'POST',
@@ -11914,8 +13068,8 @@
 
         getSupabaseClient() {
           if (this.sbClient) return this.sbClient;
-          const url = this.dbConfig?.url || safeStorage.get('sb_url') || 'https://maazhpfkpbmnghjtjhhi.supabase.co';
-          const key = this.dbConfig?.anonKey || safeStorage.get('sb_anon') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0';
+          const url = (this.dbConfig?.url || safeStorage.get(WASTE_SB_URL_KEY) || EMBEDDED_SUPABASE_URL).trim().replace(/\/+$/, '');
+          const key = (this.dbConfig?.anonKey || safeStorage.get(WASTE_SB_ANON_KEY) || EMBEDDED_SUPABASE_ANON_KEY).trim();
           if (typeof supabase !== 'undefined') {
             this.sbClient = supabase.createClient(url, key);
           }
@@ -11978,8 +13132,8 @@
         },
 
         async executeSupabaseDelete(tableName, targetRowsOrIds) {
-          const url = this.dbConfig?.url || safeStorage.get('sb_url') || 'https://maazhpfkpbmnghjtjhhi.supabase.co';
-          const key = this.dbConfig?.anonKey || safeStorage.get('sb_anon') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0';
+          const url = (this.dbConfig?.url || safeStorage.get(WASTE_SB_URL_KEY) || EMBEDDED_SUPABASE_URL).trim().replace(/\/+$/, '');
+          const key = (this.dbConfig?.anonKey || safeStorage.get(WASTE_SB_ANON_KEY) || EMBEDDED_SUPABASE_ANON_KEY).trim();
 
           const headers = {
             'apikey': key,
@@ -12945,8 +14099,8 @@
 
                 // REST API Direct Fallback
                 if (!committed) {
-                  const url = this.dbConfig?.url || 'https://maazhpfkpbmnghjtjhhi.supabase.co';
-                  const key = this.dbConfig?.anonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hYXpocGZrcGJtbmdoanRqaGhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NzkxNDcsImV4cCI6MjEwMjI1NTE0N30.tuOzwqvN9DGWODwoGKivLjLcevD0cmKF6fsaOrbHIj0';
+                  const url = this.dbConfig?.url || EMBEDDED_SUPABASE_URL;
+                  const key = this.dbConfig?.anonKey || EMBEDDED_SUPABASE_ANON_KEY;
                   const res = await fetch(`${url}/rest/v1/${dbTable}`, {
                     method: 'POST',
                     headers: {
