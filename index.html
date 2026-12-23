@@ -2051,33 +2051,34 @@
               <table id="subdistricts_table" class="w-full text-[10px] sm:text-[11px] text-left border-collapse whitespace-nowrap">
                 <thead class="sticky-header border-b border-slate-800 bg-[#0f172a]/95 text-slate-300">
                   <tr>
-                    <th class="p-2.5 text-slate-200 font-bold">วันที่รับ</th>
+                    <th class="px-2 py-2.5 text-slate-200 font-bold">วันที่รับ</th>
                     <template x-for="field in subdistrictFields" :key="field.key">
-                      <th class="p-2.5 text-right font-bold whitespace-nowrap text-slate-300" :title="field.label">
+                      <th class="px-2 py-2.5 text-right font-bold whitespace-nowrap text-slate-300" :title="field.label">
                         <span class="inline-block w-1.5 h-1.5 rounded-full mr-0.5 align-middle shadow-sm" :style="`background-color: ${field.color}`"></span>
                         <span x-text="field.label"></span>
                       </th>
                     </template>
-                    <th class="p-2.5 text-center font-bold text-slate-400" x-show="isAdmin()">จัดการ</th>
+                    <th class="px-2 py-2.5 text-center font-bold text-slate-400">จัดการ</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/80">
                   <template x-for="(item, index) in getPagedData(filteredSubdistrictRecords(), 'subdistrict_waste')" :key="item.id || index">
                     <tr class="transition" :class="[getSubdistrictRowColor(index).hoverBg || 'hover:bg-slate-800/40']">
-                      <td class="p-2.5 font-bold whitespace-nowrap" :class="getSubdistrictRowColor(index).text" x-text="formatDate(item.received_date)"></td>
+                      <td class="px-2 py-2.5 font-bold whitespace-nowrap" :class="getSubdistrictRowColor(index).text" x-text="formatDate(item.received_date)"></td>
                       <template x-for="field in subdistrictFields" :key="field.key">
-                        <td class="p-2.5 text-right font-mono font-bold whitespace-nowrap"
+                        <td class="px-2 py-2.5 text-right font-mono font-bold whitespace-nowrap"
                             :class="Number(item[field.key]) > 0 ? getSubdistrictRowColor(index).text : 'text-slate-600'"
                             x-text="formatNumber(item[field.key])"></td>
                       </template>
-                      <td class="p-2.5 text-center space-x-1" x-show="isAdmin()">
-                        <button @click="editSubdistrict(item)" class="text-blue-400 hover:bg-blue-950/60 rounded p-1 transition" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button @click="deleteRecord('infectious_subdistricts', item.id)" class="text-rose-400 hover:bg-rose-950/60 rounded p-1 transition" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                      <td class="px-2 py-2.5 text-center space-x-1 whitespace-nowrap">
+                        <button x-show="isAdmin()" @click="editSubdistrict(item)" class="text-amber-400 hover:bg-amber-950/60 rounded-lg p-1 transition" title="แก้ไขข้อมูลวันที่นี้ (เฉพาะ Admin)" x-cloak><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button @click="showSubdistrictDetails(item)" class="text-sky-400 hover:bg-sky-950/60 rounded-lg p-1 transition" title="ดูรายละเอียดข้อมูลขยะติดเชื้อ รพ.สต. 21 แห่งของวันที่นี้"><i class="fa-solid fa-boxes-stacked"></i></button>
+                        <button x-show="isAdmin()" @click="deleteRecord('infectious_subdistricts', item.id)" class="text-rose-400 hover:bg-rose-950/60 rounded-lg p-1 transition" title="ลบ (เฉพาะ Admin)" x-cloak><i class="fa-solid fa-trash-can"></i></button>
                       </td>
                     </tr>
                   </template>
                   <tr x-show="filteredSubdistrictRecords().length === 0">
-                    <td :colspan="isAdmin() ? 23 : 22" class="p-8 text-center text-slate-500 font-medium">ยังไม่มีข้อมูลบันทึกของ รพ.สต. ในตาราง</td>
+                    <td colspan="23" class="p-8 text-center text-slate-500 font-medium">ยังไม่มีข้อมูลบันทึกของ รพ.สต. ในตาราง</td>
                   </tr>
                 </tbody>
               </table>
@@ -2315,14 +2316,19 @@
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 pt-2 border-t border-slate-800/80">
                   <!-- ข้อมูลถัง (5 cols on sm) -->
                   <div class="sm:col-span-5">
-                    <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                      <i class="fa-solid fa-trash-can text-orange-400 text-xs"></i>
-                      <span>ข้อมูลถัง</span>
+                    <label class="block text-[11px] sm:text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
+                      <span class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can text-orange-400 text-xs"></i>
+                        <span>ข้อมูลถัง</span>
+                      </span>
+                      <span x-show="disposalAutoNextHint" class="text-[10px] text-emerald-400 font-semibold truncate max-w-[160px]" x-text="disposalAutoNextHint" x-cloak></span>
                     </label>
-                    <select x-model="disposalForm.binId" @change="onBinSelected()" class="w-full text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium">
+                    <select x-ref="disposalBinSelect" x-model="disposalForm.binId" @change="onBinSelected()" @keydown.enter.prevent="if (disposalForm.binId) focusDisposalWeightInput()"
+                            :class="disposalBinPulse ? 'ring-2 ring-emerald-400 border-emerald-400' : 'border-slate-700/90'"
+                            class="w-full text-xs bg-slate-950/90 border rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium transition">
                       <option value="">-- เลือกถัง --</option>
-                      <template x-for="bin in refBins">
-                        <option :value="bin.id" x-text="`${bin.bin_number} (หัก ${formatNumber(bin.bin_weight)} กก.)`"></option>
+                      <template x-for="bin in refBins" :key="bin.id">
+                        <option :value="bin.id" x-text="`${bin.bin_number} (หัก ${formatNumber(bin.bin_weight)} กก.)`" :selected="String(disposalForm.binId) === String(bin.id)"></option>
                       </template>
                     </select>
                   </div>
@@ -2334,10 +2340,10 @@
                         <i class="fa-solid fa-scale-balanced text-orange-400 text-xs"></i>
                         <span>น้ำหนักที่ชั่งได้ (กก.)</span>
                       </span>
-                      <span class="text-[10px] text-slate-500 font-normal">กด Enter เพื่อเพิ่มได้ทันที</span>
+                      <span class="text-[10px] text-slate-500 font-normal">กด Enter เพื่อเพิ่มและรันถังถัดไป</span>
                     </label>
                     <div class="flex items-center gap-2">
-                      <input type="number" inputmode="decimal" step="0.01" min="0" x-model.number="disposalForm.scaleWeight" @input="calculateNet()" @keydown.enter.prevent="addToBasket()" placeholder="0.00" class="flex-1 min-w-0 text-sm font-bold bg-slate-950/90 border border-orange-500/50 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-orange-500 text-right shadow-inner">
+                      <input x-ref="disposalScaleInput" type="number" inputmode="decimal" step="0.01" min="0" x-model.number="disposalForm.scaleWeight" @input="calculateNet()" @keydown.enter.prevent="addToBasket()" placeholder="0.00" class="flex-1 min-w-0 text-sm font-bold bg-slate-950/90 border border-orange-500/50 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-orange-500 text-right shadow-inner">
                       <button type="button" @click="addToBasket()" class="shrink-0 bg-[#f97316] hover:bg-orange-500 active:scale-95 text-white text-xs font-bold py-2.5 px-3 sm:px-4 rounded-xl transition shadow-lg shadow-orange-950/60 flex items-center justify-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-plus text-xs"></i>
                         <span>เพิ่มลงตะกร้า</span>
@@ -2382,7 +2388,7 @@
                     </button>
                   </div>
                   <div class="flex items-center gap-2">
-                    <select x-model="disposalMeta.senderName" class="flex-1 min-w-0 text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium">
+                    <select x-model="disposalMeta.senderName" @change="onSenderSelected()" @keydown.enter.prevent="if (disposalMeta.senderName) focusDisposalWeighingLink()" class="flex-1 min-w-0 text-xs bg-slate-950/90 border border-slate-700/90 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium">
                       <option value="">-- เลือกผู้ส่งมอบ --</option>
                       <template x-for="name in getSenderOptions(disposalMeta.senderName)" :key="name">
                         <option :value="name" x-text="senderNames.includes(name) ? name : `${name} (ชื่อเดิม)`" :selected="disposalMeta.senderName === name"></option>
@@ -2448,7 +2454,7 @@
                   </div>
                   <div>
                     <label class="block text-[10px] sm:text-[11px] font-medium text-slate-400 mb-1.5">หรือแนบลิงก์ URL (ตช.รพ.)</label>
-                    <input type="url" x-model="disposalMeta.weighingLink" placeholder="https://..." class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-2.5 py-2 text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    <input x-ref="disposalWeighingLinkInput" type="url" x-model="disposalMeta.weighingLink" placeholder="https://..." class="w-full text-xs bg-slate-950/80 border border-slate-700/80 rounded-xl px-2.5 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                   </div>
                 </div>
               </div>
@@ -2669,38 +2675,39 @@
               <table id="inf_haz_table" class="w-full text-[11px] sm:text-xs text-left border-collapse whitespace-nowrap">
                 <thead class="sticky-header text-slate-400 font-bold border-b border-slate-800">
                   <tr>
-                    <th class="p-3">วันที่</th>
-                    <th class="p-3 text-right">ติดเชื้อมีคม (กก.)</th>
-                    <th class="p-3 text-right">ติดเชื้อไม่มีคม (กก.)</th>
-                    <th class="p-3 text-right text-rose-400 bg-rose-950/30">รวมติดเชื้อ (กก.)</th>
-                    <th class="p-3 text-right">อันตรายเคมี (กก.)</th>
-                    <th class="p-3 text-right">อันตรายยา (กก.)</th>
-                    <th class="p-3 text-right">อันตรายอบจ (กก.)</th>
-                    <th class="p-3 text-right">อันตรายรังสี (กก.)</th>
-                    <th class="p-3 text-right text-violet-400 bg-violet-950/30">รวมอันตราย (กก.)</th>
-                    <th class="p-3 text-center" x-show="isAdmin()">จัดการ</th>
+                    <th class="px-2.5 py-2.5">วันที่</th>
+                    <th class="px-2 py-2.5 text-right">ติดเชื้อมีคม</th>
+                    <th class="px-2 py-2.5 text-right">ติดเชื้อไม่มีคม</th>
+                    <th class="px-2 py-2.5 text-right text-rose-400 bg-rose-950/30">รวมติดเชื้อ</th>
+                    <th class="px-2 py-2.5 text-right">อันตรายเคมี</th>
+                    <th class="px-2 py-2.5 text-right">อันตรายยา</th>
+                    <th class="px-2 py-2.5 text-right">อันตรายอบจ</th>
+                    <th class="px-2 py-2.5 text-right">อันตรายรังสี</th>
+                    <th class="px-2 py-2.5 text-right text-violet-400 bg-violet-950/30">รวมอันตราย</th>
+                    <th class="px-2.5 py-2.5 text-center">จัดการ</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/80">
                   <template x-for="item in getPagedData(filteredInfHazRecords(), 'infectious_hazardous')">
                     <tr class="hover:bg-slate-800/40 transition">
-                      <td class="p-3 font-semibold text-slate-300" x-text="formatDate(item.waste_date)"></td>
-                      <td class="p-3 text-right text-slate-300" x-text="formatNumber(item.sharp_infectious)"></td>
-                      <td class="p-3 text-right text-slate-300" x-text="formatNumber(item.non_sharp_infectious)"></td>
-                      <td class="p-3 text-right font-bold text-rose-400 bg-rose-950/20" x-text="formatNumber(Number(item.sharp_infectious || 0) + Number(item.non_sharp_infectious || 0))"></td>
-                      <td class="p-3 text-right text-slate-300" x-text="formatNumber(item.chemical_hazard)"></td>
-                      <td class="p-3 text-right text-slate-300" x-text="formatNumber(item.medical_hazard)"></td>
-                      <td class="p-3 text-right text-slate-300" x-text="formatNumber(item.household_obg_hazard)"></td>
-                      <td class="p-3 text-right text-slate-300" x-text="formatNumber(item.radioactive_hazard)"></td>
-                      <td class="p-3 text-right font-bold text-violet-400 bg-violet-950/20" x-text="formatNumber(Number(item.chemical_hazard || 0) + Number(item.medical_hazard || 0) + Number(item.household_obg_hazard || 0) + Number(item.radioactive_hazard || 0))"></td>
-                      <td class="p-3 text-center space-x-1" x-show="isAdmin()">
-                        <button @click="editInfectiousHazardous(item)" class="text-blue-400 hover:bg-blue-950/60 rounded-lg p-1.5 transition" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
-                        <button @click="deleteRecord('infectious_hazardous_waste', item.id)" class="text-rose-400 hover:bg-rose-950/60 rounded-lg p-1.5 transition" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                      <td class="px-2.5 py-2.5 font-semibold text-slate-300" x-text="formatDate(item.waste_date)"></td>
+                      <td class="px-2 py-2.5 text-right text-slate-300" x-text="formatNumber(item.sharp_infectious)"></td>
+                      <td class="px-2 py-2.5 text-right text-slate-300" x-text="formatNumber(item.non_sharp_infectious)"></td>
+                      <td class="px-2 py-2.5 text-right font-bold text-rose-400 bg-rose-950/20" x-text="formatNumber(Number(item.sharp_infectious || 0) + Number(item.non_sharp_infectious || 0))"></td>
+                      <td class="px-2 py-2.5 text-right text-slate-300" x-text="formatNumber(item.chemical_hazard)"></td>
+                      <td class="px-2 py-2.5 text-right text-slate-300" x-text="formatNumber(item.medical_hazard)"></td>
+                      <td class="px-2 py-2.5 text-right text-slate-300" x-text="formatNumber(item.household_obg_hazard)"></td>
+                      <td class="px-2 py-2.5 text-right text-slate-300" x-text="formatNumber(item.radioactive_hazard)"></td>
+                      <td class="px-2 py-2.5 text-right font-bold text-violet-400 bg-violet-950/20" x-text="formatNumber(Number(item.chemical_hazard || 0) + Number(item.medical_hazard || 0) + Number(item.household_obg_hazard || 0) + Number(item.radioactive_hazard || 0))"></td>
+                      <td class="px-2.5 py-2.5 text-center space-x-1">
+                        <button x-show="isAdmin()" @click="editInfectiousHazardous(item)" class="text-amber-400 hover:bg-amber-950/60 rounded-lg p-1.5 transition" title="แก้ไขข้อมูลวันที่นี้ (เฉพาะ Admin)" x-cloak><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button @click="showInfHazDetails(item)" class="text-sky-400 hover:bg-sky-950/60 rounded-lg p-1.5 transition" title="ดูรายละเอียดข้อมูลขยะติดเชื้อ+อันตรายของวันที่นี้"><i class="fa-solid fa-boxes-stacked"></i></button>
+                        <button x-show="isAdmin()" @click="deleteRecord('infectious_hazardous_waste', item.id)" class="text-rose-400 hover:bg-rose-950/60 rounded-lg p-1.5 transition" title="ลบ (เฉพาะ Admin)" x-cloak><i class="fa-solid fa-trash-can"></i></button>
                       </td>
                     </tr>
                   </template>
                   <tr x-show="filteredInfHazRecords().length === 0">
-                    <td :colspan="isAdmin() ? 10 : 9" class="p-8 text-center text-slate-500 font-medium">ยังไม่มีข้อมูลบันทึกติดเชื้อและอันตรายของ รพ.หลัก ในตาราง</td>
+                    <td colspan="10" class="p-8 text-center text-slate-500 font-medium">ยังไม่มีข้อมูลบันทึกติดเชื้อและอันตรายของ รพ.หลัก ในตาราง</td>
                   </tr>
                 </tbody>
               </table>
@@ -6249,6 +6256,8 @@
 
         basket: [],
         disposalForm: { binId: '', scaleWeight: '', binWeight: '', netWeight: '', disposalCost: '' },
+        disposalBinPulse: false,
+        disposalAutoNextHint: '',
         disposalMeta: {
           companyId: '', senderName: '', photoUrl1: '', photoUrl2: '', weighingLink: '',
           current_date: initTh.isoDate, disposal_no: ''
@@ -6922,12 +6931,18 @@
               });
             }
             Swal.fire({
+              toast: true,
+              position: 'top-end',
               title: 'เพิ่มรายชื่อสำเร็จ',
               text: `เพิ่ม "${cleanName}" เข้าสู่รายการผู้ส่งมอบเรียบร้อยแล้ว`,
               icon: 'success',
-              timer: 1200,
-              showConfirmButton: false
+              timer: 1400,
+              showConfirmButton: false,
+              returnFocus: false
             });
+            if (targetObj === this.disposalMeta && targetField === 'senderName') {
+              this.focusDisposalWeighingLink();
+            }
             return cleanName;
           }
           return null;
@@ -10071,14 +10086,92 @@
           }
         },
 
+        focusDisposalWeightInput() {
+          this.$nextTick(() => {
+            const el = this.$refs && this.$refs.disposalScaleInput;
+            if (el) {
+              el.focus();
+              try { el.select(); } catch (e) {}
+            }
+          });
+        },
+
+        focusDisposalBinSelect(pulse = false) {
+          if (pulse) {
+            this.disposalBinPulse = true;
+            setTimeout(() => { this.disposalBinPulse = false; }, 750);
+          }
+          this.$nextTick(() => {
+            const el = this.$refs && this.$refs.disposalBinSelect;
+            if (el) {
+              el.focus();
+            }
+          });
+        },
+
+        focusDisposalWeighingLink() {
+          this.$nextTick(() => {
+            const el = this.$refs && this.$refs.disposalWeighingLinkInput;
+            if (el) {
+              el.focus();
+              try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+              try { el.select(); } catch (e) {}
+            }
+          });
+        },
+
+        onSenderSelected() {
+          if (String(this.disposalMeta.senderName || '').trim()) {
+            this.focusDisposalWeighingLink();
+          }
+        },
+
+        findNextSequentialBin(currentBin) {
+          if (!currentBin || !Array.isArray(this.refBins) || this.refBins.length === 0) return null;
+          const currentName = String(currentBin.bin_number || '').trim();
+          const match = currentName.match(/^(.*?)(\d+)$/);
+          if (!match) return null;
+
+          const prefix = match[1];
+          const currentNum = parseInt(match[2], 10);
+          if (isNaN(currentNum)) return null;
+
+          // รวบรวมเฉพาะถังในกลุ่มเดียวกัน (prefix ตรงกันเป๊ะ เช่น "ถังติดเชื้อ-", "ถังติดเชื้อมีคม-", "ถังอันตราย-") เรียงตามเลข
+          const sameSeries = [];
+          for (let i = 0; i < this.refBins.length; i++) {
+            const b = this.refBins[i];
+            const bn = String(b.bin_number || '').trim();
+            const bm = bn.match(/^(.*?)(\d+)$/);
+            if (bm && bm[1] === prefix) {
+              const num = parseInt(bm[2], 10);
+              if (!isNaN(num) && num > currentNum) {
+                sameSeries.push({ bin: b, num });
+              }
+            }
+          }
+          if (sameSeries.length === 0) return null;
+          sameSeries.sort((a, b) => a.num - b.num);
+
+          // เลือกถังถัดไปที่ยังไม่ได้ใส่ในตะกร้าก่อน (หากมีในตะกร้าแล้วให้ข้ามไปถังว่างถัดไปในชุดเดียวกัน หรือตกกลับเป็นตัวถัดไปทันที)
+          const usedIds = new Set((this.basket || []).map(item => String(item.binId)));
+          const usedNames = new Set((this.basket || []).map(item => String(item.binName || '').trim()));
+          const nextUnused = sameSeries.find(entry => !usedIds.has(String(entry.bin.id)) && !usedNames.has(String(entry.bin.bin_number || '').trim()));
+          return nextUnused ? nextUnused.bin : sameSeries[0].bin;
+        },
+
         onBinSelected() {
           const bin = this.refBins.find(b => String(b.id) === String(this.disposalForm.binId) || String(b.bin_number) === String(this.disposalForm.binId));
           if (bin) {
             this.disposalForm.binWeight = Number(bin.bin_weight);
+            this.disposalAutoNextHint = '';
           } else {
             this.disposalForm.binWeight = 0;
           }
           this.calculateNet();
+          // เมื่อเลือกข้อมูลถังเสร็จ ให้เด้งโฟกัสไปช่องน้ำหนักที่ชั่งได้ (กก.) ทันที
+          if (this.disposalForm.binId) {
+            this.focusDisposalWeightInput();
+          }
         },
 
         calculateNet() {
@@ -10091,28 +10184,70 @@
 
         addToBasket() {
           if (!this.disposalForm.binId) {
-            Swal.fire('คำเตือน', 'กรุณาระบุถังอ้างอิงสำหรับการคำนวณ', 'warning');
+            Swal.fire({ title: 'คำเตือน', text: 'กรุณาระบุถังอ้างอิงสำหรับการคำนวณ', icon: 'warning', returnFocus: false })
+              .then(() => this.focusDisposalBinSelect(true));
             return;
           }
           if (Number(this.disposalForm.scaleWeight) <= 0) {
-            Swal.fire('คำเตือน', 'น้ำหนักชั่งต้องมากกว่าศูนย์', 'warning');
+            Swal.fire({ title: 'คำเตือน', text: 'น้ำหนักชั่งต้องมากกว่าศูนย์', icon: 'warning', returnFocus: false })
+              .then(() => this.focusDisposalWeightInput());
             return;
           }
           const bin = this.refBins.find(b => String(b.id) === String(this.disposalForm.binId) || String(b.bin_number) === String(this.disposalForm.binId));
           const binName = bin ? bin.bin_number : this.disposalForm.binId;
+          const addedWeight = Number(this.disposalForm.scaleWeight);
 
           this.basket.push({
             binId: String(this.disposalForm.binId),
             binName: binName,
             received_date: this.disposalMeta.current_date,
-            scaleWeight: Number(this.disposalForm.scaleWeight),
+            scaleWeight: addedWeight,
             binWeight: Number(this.disposalForm.binWeight),
             netWeight: Number(this.disposalForm.netWeight),
             disposalCost: Number(this.disposalForm.disposalCost)
           });
 
-          this.disposalForm = { binId: '', scaleWeight: '', binWeight: '', netWeight: '', disposalCost: '' };
-          Swal.fire({ title: 'เพิ่มเข้าตะกร้าแล้ว', icon: 'success', timer: 800, showConfirmButton: false });
+          // หาถังลำดับถัดไปในกลุ่มเดียวกันอัตโนมัติ (เช่น ถังติดเชื้อ-1 -> ถังติดเชื้อ-2, ถังติดเชื้อมีคม-1 -> ถังติดเชื้อมีคม-2, ถังอันตราย-1 -> ถังอันตราย-2)
+          const nextBin = this.findNextSequentialBin(bin);
+          if (nextBin) {
+            const nextBinId = String(nextBin.id);
+            this.disposalForm = {
+              binId: nextBinId,
+              scaleWeight: '',
+              binWeight: Number(nextBin.bin_weight || 0),
+              netWeight: 0,
+              disposalCost: 0
+            };
+            this.disposalAutoNextHint = `รันถัดไป: ${nextBin.bin_number}`;
+            this.$nextTick(() => {
+              this.disposalForm.binId = nextBinId;
+              this.focusDisposalBinSelect(true);
+            });
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: `เพิ่ม ${binName} (${this.formatNumber(addedWeight)} กก.) แล้ว`,
+              text: `รันไปถังถัดไป: ${nextBin.bin_number}`,
+              timer: 1400,
+              showConfirmButton: false,
+              returnFocus: false
+            });
+          } else {
+            this.disposalForm = { binId: '', scaleWeight: '', binWeight: 0, netWeight: 0, disposalCost: 0 };
+            this.disposalAutoNextHint = 'ครบชุดถังนี้แล้ว';
+            this.focusDisposalBinSelect(true);
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: `เพิ่ม ${binName} (${this.formatNumber(addedWeight)} กก.) แล้ว`,
+              text: 'ครบชุดถังนี้แล้ว กรุณาเลือกกลุ่มถังถัดไป',
+              timer: 1600,
+              showConfirmButton: false,
+              returnFocus: false
+            });
+          }
         },
 
         removeFromBasket(index) { this.basket.splice(index, 1); },
@@ -10247,7 +10382,10 @@
 
         getBasketTotalNet() { return Number(this.basket.reduce((sum, b) => sum + b.netWeight, 0).toFixed(2)); },
         getBasketTotalCost() { return Number(this.basket.reduce((sum, b) => sum + b.disposalCost, 0).toFixed(2)); },
-        clearBasket() { this.basket = []; },
+        clearBasket() {
+          this.basket = [];
+          this.disposalAutoNextHint = '';
+        },
 
         resetDisposalMeta() {
           this.disposalMeta = {
@@ -10704,6 +10842,212 @@
           }).then((res) => {
             if (res.isDenied) {
               this.loadBillForEditing(disposalNo);
+            }
+          });
+        },
+
+        showInfHazDetails(item) {
+          if (!item) return;
+          const targetDate = item._cleanDate || this.cleanDate(item.waste_date) || '';
+          const dateLabel = this.formatDate(targetDate || item.waste_date);
+
+          const sharp = Number(item.sharp_infectious || 0);
+          const nonSharp = Number(item.non_sharp_infectious || 0);
+          const totInf = sharp + nonSharp;
+          const chem = Number(item.chemical_hazard || 0);
+          const med = Number(item.medical_hazard || 0);
+          const obg = Number(item.household_obg_hazard || 0);
+          const rad = Number(item.radioactive_hazard || 0);
+          const totHaz = chem + med + obg + rad;
+          const totAll = totInf + totHaz;
+
+          const pct = (val) => totAll > 0 ? ((val / totAll) * 100).toFixed(2) : '0.00';
+          const infPct = totAll > 0 ? ((totInf / totAll) * 100).toFixed(1) : '0.0';
+          const hazPct = totAll > 0 ? ((totHaz / totAll) * 100).toFixed(1) : '0.0';
+
+          const rows = [
+            { group: 'มูลฝอยติดเชื้อ', badgeCls: 'bg-rose-950/80 text-rose-300 border-rose-800/70', valCls: 'text-rose-400', name: 'ติดเชื้อมีคม', kg: sharp },
+            { group: 'มูลฝอยติดเชื้อ', badgeCls: 'bg-rose-950/80 text-rose-300 border-rose-800/70', valCls: 'text-rose-400', name: 'ติดเชื้อไม่มีคม', kg: nonSharp },
+            { group: 'มูลฝอยอันตราย', badgeCls: 'bg-violet-950/80 text-violet-300 border-violet-800/70', valCls: 'text-violet-400', name: 'อันตรายเคมี', kg: chem },
+            { group: 'มูลฝอยอันตราย', badgeCls: 'bg-violet-950/80 text-violet-300 border-violet-800/70', valCls: 'text-violet-400', name: 'อันตรายยา', kg: med },
+            { group: 'มูลฝอยอันตราย', badgeCls: 'bg-violet-950/80 text-violet-300 border-violet-800/70', valCls: 'text-violet-400', name: 'อันตราย อบจ.', kg: obg },
+            { group: 'มูลฝอยอันตราย', badgeCls: 'bg-violet-950/80 text-violet-300 border-violet-800/70', valCls: 'text-violet-400', name: 'อันตรายรังสี', kg: rad }
+          ];
+
+          const recPeriod = (item.month && item.year) ? `${item.month} พ.ศ. ${item.year}` : dateLabel;
+          const recorder = item.recorded_by || 'นายแสงตะวัน ชาวเขา';
+          const recTime = this.formatDateTime(item.created_at || item.waste_date);
+
+          Swal.fire({
+            title: `ข้อมูลขยะติดเชื้อ+อันตราย: ${dateLabel}`,
+            html: `
+              <div class="text-left text-xs text-slate-300 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950/80 p-3 rounded-2xl border border-slate-800 shadow-sm">
+                  <div><span class="text-slate-400">วันที่บันทึก:</span> <strong class="text-slate-100">${dateLabel}</strong></div>
+                  <div><span class="text-slate-400">ประจำเดือน / ปี:</span> <strong class="text-sky-300">${recPeriod}</strong></div>
+                  <div><span class="text-slate-400">รหัสรายการ:</span> <strong class="text-slate-200 font-mono text-[11px]">${item.id || '-'}</strong></div>
+                  <div><span class="text-slate-400">ผู้บันทึก:</span> <strong class="text-slate-100">${recorder}</strong></div>
+                </div>
+
+                <div class="pt-1 font-bold text-slate-200 flex flex-wrap justify-between items-center gap-2">
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-boxes-stacked text-sky-400"></i> รายการจำแนกประเภทมูลฝอยวันที่ ${dateLabel} (6 ประเภท):</span>
+                  <span class="text-emerald-400 font-extrabold text-sm bg-emerald-950/60 px-3 py-1 rounded-xl border border-emerald-800/60 shadow-sm">รวมทั้งสิ้น: ${this.formatNumber(totAll)} กก.</span>
+                </div>
+
+                <div class="table-container max-h-[min(48vh,360px)] overflow-y-auto overflow-x-auto my-2 border border-slate-700/80 rounded-xl bg-slate-950/60 shadow-inner">
+                  <table class="w-full text-xs text-left text-slate-200">
+                    <thead class="sticky top-0 bg-[#1e293b] text-slate-300 font-bold border-b border-slate-700 z-10 shadow-sm">
+                      <tr>
+                        <th class="p-2.5 text-center whitespace-nowrap">ลำดับ</th>
+                        <th class="p-2.5 whitespace-nowrap">กลุ่มมูลฝอย</th>
+                        <th class="p-2.5 whitespace-nowrap">ประเภทมูลฝอย</th>
+                        <th class="p-2.5 text-right whitespace-nowrap">น้ำหนัก (กก.)</th>
+                        <th class="p-2.5 text-right whitespace-nowrap">สัดส่วน (%)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/80">
+                      ${rows.map((r, idx) => `
+                        <tr class="hover:bg-slate-800/60 transition-colors duration-150 ${idx % 2 === 0 ? 'bg-slate-900/30' : 'bg-slate-950/30'}">
+                          <td class="p-2.5 text-center font-mono text-[11px] text-slate-500">${idx + 1}</td>
+                          <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg border text-[10px] font-semibold ${r.badgeCls}">${r.group}</span></td>
+                          <td class="p-2.5 font-semibold text-slate-100 whitespace-nowrap">${r.name}</td>
+                          <td class="p-2.5 text-right font-mono font-bold ${r.kg > 0 ? r.valCls : 'text-slate-500'} whitespace-nowrap">${this.formatNumber(r.kg)}</td>
+                          <td class="p-2.5 text-right font-mono text-slate-400 whitespace-nowrap">${pct(r.kg)}%</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/90 p-2.5 rounded-2xl border border-slate-800 text-center shadow-sm">
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">รวมมูลฝอยติดเชื้อ</span><strong class="text-rose-400 text-sm font-mono">${this.formatNumber(totInf)}</strong> <span class="text-[10px] text-slate-400">กก.</span></div>
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">รวมมูลฝอยอันตราย</span><strong class="text-violet-400 text-sm font-mono">${this.formatNumber(totHaz)}</strong> <span class="text-[10px] text-slate-400">กก.</span></div>
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">สัดส่วน (ติดเชื้อ/อันตราย)</span><strong class="text-sky-300 text-sm font-mono">${infPct}% / ${hazPct}%</strong></div>
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">รวมทั้งหมด</span><strong class="text-emerald-400 text-sm font-mono">${this.formatNumber(totAll)}</strong> <span class="text-[10px] text-slate-400">กก.</span></div>
+                </div>
+
+                <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1">
+                  <span>อัปเดตล่าสุด: ${recTime}</span>
+                  <span>ข้อมูลเฉพาะวันที่ ${dateLabel}</span>
+                </div>
+              </div>
+            `,
+            width: 'min(820px, 96vw)',
+            showCloseButton: true,
+            showDenyButton: this.isAdmin(),
+            denyButtonText: '<i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขข้อมูลวันที่นี้',
+            denyButtonColor: '#d97706',
+            confirmButtonText: 'ปิดหน้านี้',
+            confirmButtonColor: '#334155',
+            customClass: {
+              popup: 'bg-[#0f172a] text-slate-200 border border-slate-700/80 rounded-3xl max-h-[92vh] flex flex-col shadow-2xl p-4 sm:p-6',
+              htmlContainer: '!m-0 !mt-2 max-h-[calc(92vh-140px)] overflow-y-auto text-left pr-1 scrollbar-thin'
+            }
+          }).then((res) => {
+            if (res.isDenied) {
+              this.editInfectiousHazardous(item);
+            }
+          });
+        },
+
+        showSubdistrictDetails(item) {
+          if (!item) return;
+          const targetDate = item._cleanDate || this.cleanDate(item.received_date) || '';
+          const dateLabel = this.formatDate(targetDate || item.received_date);
+          const fields = this.subdistrictFields || [];
+
+          const rows = fields.map((f, idx) => {
+            const kg = Number(item[f.key] || 0);
+            return {
+              idx: idx + 1,
+              label: f.label,
+              color: f.color || '#38bdf8',
+              kg,
+              cost: kg * 9.75
+            };
+          });
+
+          const totKg = rows.reduce((s, r) => s + r.kg, 0);
+          const totCost = totKg * 9.75;
+          const activeCount = rows.filter(r => r.kg > 0).length;
+          const avgPerActive = activeCount > 0 ? (totKg / activeCount) : 0;
+          const pct = (val) => totKg > 0 ? ((val / totKg) * 100).toFixed(2) : '0.00';
+
+          const recPeriod = (item.month && item.year) ? `${item.month} พ.ศ. ${item.year}` : dateLabel;
+          const recorder = item.recorded_by || 'นายแสงตะวัน ชาวเขา';
+          const recTime = this.formatDateTime(item.created_at || item.received_date);
+
+          Swal.fire({
+            title: `ข้อมูลขยะติดเชื้อ รพ.สต. เครือข่าย: ${dateLabel}`,
+            html: `
+              <div class="text-left text-xs text-slate-300 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950/80 p-3 rounded-2xl border border-slate-800 shadow-sm">
+                  <div><span class="text-slate-400">วันที่รับ:</span> <strong class="text-slate-100">${dateLabel}</strong></div>
+                  <div><span class="text-slate-400">ประจำเดือน / ปี:</span> <strong class="text-sky-300">${recPeriod}</strong></div>
+                  <div><span class="text-slate-400">รหัสรายการ:</span> <strong class="text-slate-200 font-mono text-[11px]">${item.id || '-'}</strong></div>
+                  <div><span class="text-slate-400">ผู้บันทึก:</span> <strong class="text-slate-100">${recorder}</strong></div>
+                </div>
+
+                <div class="pt-1 font-bold text-slate-200 flex flex-wrap justify-between items-center gap-2">
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-boxes-stacked text-sky-400"></i> รายการ รพ.สต. เครือข่ายวันที่ ${dateLabel} (ส่งมอบ ${activeCount}/${rows.length} แห่ง):</span>
+                  <span class="text-emerald-400 font-extrabold text-sm bg-emerald-950/60 px-3 py-1 rounded-xl border border-emerald-800/60 shadow-sm">รวมทั้งสิ้น: ${this.formatNumber(totKg)} กก.</span>
+                </div>
+
+                <div class="table-container max-h-[min(48vh,380px)] overflow-y-auto overflow-x-auto my-2 border border-slate-700/80 rounded-xl bg-slate-950/60 shadow-inner">
+                  <table class="w-full text-xs text-left text-slate-200">
+                    <thead class="sticky top-0 bg-[#1e293b] text-slate-300 font-bold border-b border-slate-700 z-10 shadow-sm">
+                      <tr>
+                        <th class="p-2.5 text-center whitespace-nowrap">ลำดับ</th>
+                        <th class="p-2.5 whitespace-nowrap">หน่วยงาน รพ.สต. เครือข่าย</th>
+                        <th class="p-2.5 text-right text-rose-300 whitespace-nowrap">น้ำหนัก (กก.)</th>
+                        <th class="p-2.5 text-right text-emerald-300 whitespace-nowrap">มูลค่ากำจัด (9.75 บ./กก.)</th>
+                        <th class="p-2.5 text-right whitespace-nowrap">สัดส่วน (%)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/80">
+                      ${rows.map((r, i) => `
+                        <tr class="hover:bg-slate-800/60 transition-colors duration-150 ${i % 2 === 0 ? 'bg-slate-900/30' : 'bg-slate-950/30'}">
+                          <td class="p-2.5 text-center font-mono text-[11px] text-slate-500">${r.idx}</td>
+                          <td class="p-2.5 font-semibold text-slate-100 whitespace-nowrap">
+                            <span class="inline-block w-2 h-2 rounded-full mr-2 align-middle" style="background-color: ${r.color}"></span>
+                            <span>${r.label}</span>
+                          </td>
+                          <td class="p-2.5 text-right font-mono font-bold ${r.kg > 0 ? 'text-rose-400' : 'text-slate-500'} whitespace-nowrap">${this.formatNumber(r.kg)}</td>
+                          <td class="p-2.5 text-right font-mono font-bold ${r.kg > 0 ? 'text-emerald-400' : 'text-slate-500'} whitespace-nowrap">${this.formatNumber(r.cost)}</td>
+                          <td class="p-2.5 text-right font-mono text-slate-400 whitespace-nowrap">${pct(r.kg)}%</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/90 p-2.5 rounded-2xl border border-slate-800 text-center shadow-sm">
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">จำนวน รพ.สต. ที่ส่ง</span><strong class="text-sky-300 text-sm font-mono">${activeCount} / ${rows.length}</strong> <span class="text-[10px] text-slate-400">แห่ง</span></div>
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">เฉลี่ยต่อแห่งที่ส่ง</span><strong class="text-amber-300 text-sm font-mono">${this.formatNumber(avgPerActive)}</strong> <span class="text-[10px] text-slate-400">กก.</span></div>
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">น้ำหนักรวมทั้งหมด</span><strong class="text-rose-400 text-sm font-mono">${this.formatNumber(totKg)}</strong> <span class="text-[10px] text-slate-400">กก.</span></div>
+                  <div class="p-1"><span class="text-[10px] text-slate-400 block mb-0.5">มูลค่ากำจัดรวม</span><strong class="text-emerald-400 text-sm font-mono">${this.formatNumber(totCost)}</strong> <span class="text-[10px] text-slate-400">บ.</span></div>
+                </div>
+
+                <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1">
+                  <span>อัปเดตล่าสุด: ${recTime}</span>
+                  <span>ข้อมูลเฉพาะวันที่ ${dateLabel}</span>
+                </div>
+              </div>
+            `,
+            width: 'min(840px, 96vw)',
+            showCloseButton: true,
+            showDenyButton: this.isAdmin(),
+            denyButtonText: '<i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขข้อมูลวันที่นี้',
+            denyButtonColor: '#d97706',
+            confirmButtonText: 'ปิดหน้านี้',
+            confirmButtonColor: '#334155',
+            customClass: {
+              popup: 'bg-[#0f172a] text-slate-200 border border-slate-700/80 rounded-3xl max-h-[92vh] flex flex-col shadow-2xl p-4 sm:p-6',
+              htmlContainer: '!m-0 !mt-2 max-h-[calc(92vh-140px)] overflow-y-auto text-left pr-1 scrollbar-thin'
+            }
+          }).then((res) => {
+            if (res.isDenied) {
+              this.editSubdistrict(item);
             }
           });
         },
