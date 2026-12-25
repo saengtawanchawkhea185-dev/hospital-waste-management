@@ -50,12 +50,22 @@
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-  <!-- Pre-init theme to prevent flicker -->
+  <!-- Pre-init 10-theme system to prevent flicker -->
   <script>
     (function() {
       try {
-        const savedTheme = localStorage.getItem('hospital_waste_theme') || 'dark';
-        if (savedTheme === 'light') {
+        const raw = localStorage.getItem('hospital_waste_theme') || 'midnight-emerald';
+        const id = raw === 'dark' ? 'midnight-emerald' : (raw === 'light' ? 'apple-frost' : raw);
+        const lightThemes = ['env-portal', 'ocean-sky', 'sunset-blossom', 'eco-mint', 'apple-frost'];
+        const hybridDarkSidebar = ['env-portal', 'ocean-sky', 'sunset-blossom'];
+        const isLight = lightThemes.includes(id);
+        document.documentElement.setAttribute('data-theme', id);
+        if (hybridDarkSidebar.includes(id)) {
+          document.documentElement.setAttribute('data-sidebar-dark', 'true');
+        } else {
+          document.documentElement.removeAttribute('data-sidebar-dark');
+        }
+        if (isLight) {
           document.documentElement.classList.remove('dark');
           document.documentElement.classList.add('light-theme');
         } else {
@@ -189,7 +199,7 @@
     }
 
     /* Stat Cards in Light Mode */
-    .light-theme [class*="bg-emerald-950"] {
+    .light-theme [class*="bg-emerald-950"]:not([class*="bg-emerald-600"]) {
       background-color: #ecfdf5 !important;
       border-color: #a7f3d0 !important;
     }
@@ -291,6 +301,342 @@
     .light-theme aside nav button:not(.bg-emerald-600):not(.bg-emerald-600\/20):hover {
       background-color: #f1f5f9 !important;
       color: #0f172a !important;
+    }
+
+    /* =========================================================
+       10 POPULAR MULTI-THEME ENGINE (CSS CUSTOM PROPERTIES)
+       ========================================================= */
+    :root,
+    html[data-theme="midnight-emerald"] {
+      --th-canvas: #090d16;
+      --th-card: #0f172a;
+      --th-surface: #020617;
+      --th-header: #0d1322;
+      --th-sidebar: #0d1322;
+      --th-sidebar-footer: #0a0f1b;
+      --th-border: #1e293b;
+      --th-accent: #10b981;
+      --th-accent-soft: rgba(16, 185, 129, 0.16);
+      --th-accent-border: rgba(16, 185, 129, 0.40);
+      --th-table-head: #020617;
+    }
+
+    /* DARK THEME 2: Royal Aurora Dark */
+    html[data-theme="royal-aurora"] {
+      --th-canvas: #080616;
+      --th-card: #120f29;
+      --th-surface: #0c0920;
+      --th-header: #100c24;
+      --th-sidebar: #0e0a22;
+      --th-sidebar-footer: #090619;
+      --th-border: #2a2254;
+      --th-accent: #8b5cf6;
+      --th-accent-soft: rgba(139, 92, 246, 0.20);
+      --th-accent-border: rgba(139, 92, 246, 0.48);
+      --th-table-head: #0b081d;
+    }
+
+    /* DARK THEME 3: Catppuccin Mocha */
+    html[data-theme="catppuccin-mocha"] {
+      --th-canvas: #181825;
+      --th-card: #1e1e2e;
+      --th-surface: #11111b;
+      --th-header: #181825;
+      --th-sidebar: #11111b;
+      --th-sidebar-footer: #0d0d16;
+      --th-border: #313244;
+      --th-accent: #cba6f7;
+      --th-accent-soft: rgba(203, 166, 247, 0.18);
+      --th-accent-border: rgba(203, 166, 247, 0.45);
+      --th-table-head: #11111b;
+    }
+
+    /* DARK THEME 4: Nord Arctic Night */
+    html[data-theme="nord-arctic"] {
+      --th-canvas: #242933;
+      --th-card: #2e3440;
+      --th-surface: #272c36;
+      --th-header: #2b303b;
+      --th-sidebar: #222731;
+      --th-sidebar-footer: #1d222b;
+      --th-border: #434c5e;
+      --th-accent: #88c0d0;
+      --th-accent-soft: rgba(136, 192, 208, 0.18);
+      --th-accent-border: rgba(136, 192, 208, 0.45);
+      --th-table-head: #222731;
+    }
+
+    /* DARK THEME 5: Obsidian Gold Luxury */
+    html[data-theme="luxury-obsidian"] {
+      --th-canvas: #09090b;
+      --th-card: #141418;
+      --th-surface: #0e0e11;
+      --th-header: #111115;
+      --th-sidebar: #0d0d10;
+      --th-sidebar-footer: #08080a;
+      --th-border: #27272a;
+      --th-accent: #f59e0b;
+      --th-accent-soft: rgba(245, 158, 11, 0.18);
+      --th-accent-border: rgba(245, 158, 11, 0.45);
+      --th-table-head: #0c0c0f;
+    }
+
+    /* HYBRID THEME 6: Env & Safety Portal */
+    html[data-theme="env-portal"] {
+      --th-canvas: #f1f6f8;
+      --th-card: #ffffff;
+      --th-surface: #edf4f7;
+      --th-header: #ffffff;
+      --th-sidebar: #06202b;
+      --th-sidebar-footer: #041720;
+      --th-sidebar-border: #123645;
+      --th-border: #d7e5ec;
+      --th-accent: #0d9488;
+      --th-accent-soft: rgba(13, 148, 136, 0.22);
+      --th-accent-border: rgba(20, 184, 166, 0.48);
+      --th-table-head: #ebf3f6;
+    }
+
+    /* HYBRID THEME 7: Ocean Sky Portal */
+    html[data-theme="ocean-sky"] {
+      --th-canvas: #eff6ff;
+      --th-card: #ffffff;
+      --th-surface: #e8f2fe;
+      --th-header: #ffffff;
+      --th-sidebar: #0b1e3b;
+      --th-sidebar-footer: #07152c;
+      --th-sidebar-border: #1b365d;
+      --th-border: #cfe1f8;
+      --th-accent: #0284c7;
+      --th-accent-soft: rgba(14, 165, 233, 0.22);
+      --th-accent-border: rgba(56, 189, 248, 0.48);
+      --th-table-head: #e6f0fd;
+    }
+
+    /* HYBRID THEME 8: Sunset Blossom */
+    html[data-theme="sunset-blossom"] {
+      --th-canvas: #fdf5fa;
+      --th-card: #ffffff;
+      --th-surface: #faeef5;
+      --th-header: #ffffff;
+      --th-sidebar: #221035;
+      --th-sidebar-footer: #180a27;
+      --th-sidebar-border: #3a1f57;
+      --th-border: #f2d5e6;
+      --th-accent: #ec4899;
+      --th-accent-soft: rgba(236, 72, 153, 0.22);
+      --th-accent-border: rgba(244, 114, 182, 0.50);
+      --th-table-head: #f8e8f2;
+    }
+
+    /* LIGHT THEME 9: Eco Mint Nature */
+    html[data-theme="eco-mint"] {
+      --th-canvas: #f2fbf6;
+      --th-card: #ffffff;
+      --th-surface: #e7f7ee;
+      --th-header: #ffffff;
+      --th-sidebar: #e6f7ee;
+      --th-sidebar-footer: #dcf3e6;
+      --th-border: #c6ebd7;
+      --th-accent: #059669;
+      --th-accent-soft: rgba(5, 150, 105, 0.14);
+      --th-accent-border: rgba(5, 150, 105, 0.36);
+      --th-table-head: #e4f6ec;
+    }
+
+    /* LIGHT THEME 10: Clean Minimalist (iOS Light) */
+    html[data-theme="apple-frost"] {
+      --th-canvas: #f5f7fb;
+      --th-card: #ffffff;
+      --th-surface: #eef2f7;
+      --th-header: #ffffff;
+      --th-sidebar: #ffffff;
+      --th-sidebar-footer: #f8fafc;
+      --th-border: #e2e8f0;
+      --th-accent: #2563eb;
+      --th-accent-soft: rgba(37, 99, 235, 0.12);
+      --th-accent-border: rgba(37, 99, 235, 0.35);
+      --th-table-head: #f1f5f9;
+    }
+
+    /* Apply Dark Multi-Theme Variables to Non-Default Dark Themes */
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]),
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) body,
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) main,
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="bg-[#090d16]"] {
+      background-color: var(--th-canvas) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) aside {
+      background-color: var(--th-sidebar) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) aside [class*="bg-[#0a0f1b]"] {
+      background-color: var(--th-sidebar-footer) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) header,
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) nav.lg\:hidden,
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="bg-[#0d1322]"] {
+      background-color: var(--th-header) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="bg-[#0f172a]"],
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="bg-slate-900"] {
+      background-color: var(--th-card) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="bg-slate-950"]:not(.fixed),
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="bg-[#0b101e]"] {
+      background-color: var(--th-surface) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="border-slate-800"],
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) [class*="border-slate-700"] {
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) .sticky-header th {
+      background-color: var(--th-table-head) !important;
+      box-shadow: 0 1px 0 var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) .swal2-popup {
+      background: var(--th-card) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) select option {
+      background-color: var(--th-card);
+      color: #f8fafc;
+    }
+    html.dark[data-theme]:not([data-theme="midnight-emerald"]) aside nav button[class*="bg-emerald-600/20"] {
+      background-color: var(--th-accent-soft) !important;
+      color: var(--th-accent) !important;
+      border-color: var(--th-accent-border) !important;
+    }
+
+    /* Apply Light & Hybrid Multi-Theme Variables */
+    html.light-theme[data-theme],
+    html.light-theme[data-theme] body,
+    html.light-theme[data-theme] main,
+    html.light-theme[data-theme] [class*="bg-[#090d16]"] {
+      background-color: var(--th-canvas) !important;
+    }
+    html.light-theme[data-theme] header,
+    html.light-theme[data-theme] nav.lg\:hidden {
+      background-color: var(--th-header) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.light-theme[data-theme] [class*="bg-[#0f172a]"],
+    html.light-theme[data-theme] [class*="bg-slate-900"] {
+      background-color: var(--th-card) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.light-theme[data-theme] [class*="bg-slate-950"]:not(.fixed),
+    html.light-theme[data-theme] [class*="bg-[#0b101e]"] {
+      background-color: var(--th-surface) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.light-theme[data-theme] [class*="border-slate-800"],
+    html.light-theme[data-theme] [class*="border-slate-700"] {
+      border-color: var(--th-border) !important;
+    }
+    html.light-theme[data-theme] .sticky-header th {
+      background-color: var(--th-table-head) !important;
+      box-shadow: 0 1px 0 var(--th-border) !important;
+    }
+    html.light-theme[data-theme="eco-mint"] aside {
+      background-color: var(--th-sidebar) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.light-theme[data-theme="eco-mint"] aside [class*="bg-[#0a0f1b]"] {
+      background-color: var(--th-sidebar-footer) !important;
+      border-color: var(--th-border) !important;
+    }
+    html.light-theme[data-theme] aside nav button[class*="bg-emerald-600/20"] {
+      background-color: var(--th-accent-soft) !important;
+      color: var(--th-accent) !important;
+      border-color: var(--th-accent-border) !important;
+    }
+
+    /* HYBRID DARK-SIDEBAR OVERRIDES (Env & Safety Portal, Ocean Sky, Sunset Blossom) */
+    html.light-theme[data-sidebar-dark="true"] aside {
+      background-color: var(--th-sidebar) !important;
+      border-color: var(--th-sidebar-border) !important;
+      color: #f1f5f9 !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside [class*="bg-[#0a0f1b]"] {
+      background-color: var(--th-sidebar-footer) !important;
+      border-color: var(--th-sidebar-border) !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside [class*="border-slate-800"],
+    html.light-theme[data-sidebar-dark="true"] aside [class*="border-slate-700"] {
+      border-color: var(--th-sidebar-border) !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside [class*="bg-slate-900"],
+    html.light-theme[data-sidebar-dark="true"] aside [class*="bg-[#0f172a]"] {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: none !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside [class*="text-slate-100"],
+    html.light-theme[data-sidebar-dark="true"] aside [class*="text-slate-200"],
+    html.light-theme[data-sidebar-dark="true"] aside .text-white {
+      color: #f8fafc !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside [class*="text-slate-300"],
+    html.light-theme[data-sidebar-dark="true"] aside [class*="text-slate-400"],
+    html.light-theme[data-sidebar-dark="true"] aside [class*="text-slate-500"] {
+      color: #cbd5e1 !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside nav button:not([class*="bg-emerald-600/20"]) {
+      color: #cbd5e1 !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside nav button:not([class*="bg-emerald-600/20"]):hover {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside nav button[class*="bg-emerald-600/20"] {
+      background-color: var(--th-accent-soft) !important;
+      color: #ffffff !important;
+      border-color: var(--th-accent-border) !important;
+    }
+    html.light-theme[data-sidebar-dark="true"] aside button[class*="bg-red-950"] {
+      background-color: rgba(153, 27, 27, 0.45) !important;
+      border-color: rgba(248, 113, 113, 0.35) !important;
+      color: #fecaca !important;
+    }
+    html.light-theme:not([data-sidebar-dark="true"]) aside button[class*="bg-red-950"] {
+      background-color: #fee2e2 !important;
+      border-color: #fca5a5 !important;
+      color: #b91c1c !important;
+    }
+    html.light-theme:not([data-sidebar-dark="true"]) aside button[class*="bg-red-950"]:hover {
+      background-color: #fecaca !important;
+    }
+
+    /* Keep Theme Picker Modal crisp dark showcase regardless of active theme (matches reference design!) */
+    .theme-picker-shell,
+    .light-theme .theme-picker-shell {
+      background-color: #0b1120 !important;
+      color: #f8fafc !important;
+      border-color: #1e293b !important;
+    }
+    .theme-picker-shell .theme-card-box,
+    .light-theme .theme-picker-shell .theme-card-box {
+      background-color: #111827 !important;
+      color: #f1f5f9 !important;
+    }
+    .theme-picker-shell .tp-title,
+    .light-theme .theme-picker-shell .tp-title {
+      color: #f8fafc !important;
+    }
+    .theme-picker-shell .tp-sub,
+    .light-theme .theme-picker-shell .tp-sub {
+      color: #94a3b8 !important;
+    }
+    .theme-picker-shell .tp-badge,
+    .light-theme .theme-picker-shell .tp-badge {
+      background-color: rgba(30, 41, 59, 0.95) !important;
+      color: #cbd5e1 !important;
+      border-color: #334155 !important;
     }
     /* Mobile & Tablet Ergonomics: dynamic viewport, smooth momentum scroll & prevent iOS Safari auto-zoom */
     html, body {
@@ -568,12 +914,16 @@
 
         <!-- SIDEBAR FOOTER -->
         <div class="p-3.5 border-t border-slate-800/80 space-y-2.5 bg-[#0a0f1b]">
-          <!-- SIDEBAR THEME TOGGLE BUTTON -->
-          <button type="button" @click="toggleTheme()" 
-                  :class="theme === 'dark' ? 'border-amber-500/50 bg-slate-900/90 text-amber-300 hover:bg-slate-800' : 'border-indigo-300 bg-white text-indigo-600 hover:bg-slate-50'"
-                  class="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm cursor-pointer">
-            <i :class="theme === 'dark' ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-indigo-500'"></i>
-            <span x-text="theme === 'dark' ? 'เปลี่ยนเป็น ธีมสว่าง (Light)' : 'เปลี่ยนเป็น ธีมมืด (Dark)'"></span>
+          <!-- SIDEBAR THEME PICKER BUTTON (10 THEMES) -->
+          <button type="button" @click="openThemeModal()" 
+                  class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold border border-emerald-500/40 bg-slate-900/90 text-slate-100 hover:border-emerald-400 transition shadow-sm cursor-pointer">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 text-white text-[10px]" :style="`background: linear-gradient(135deg, ${getActiveThemeObj().accent}, ${getActiveThemeObj().accent2 || getActiveThemeObj().accent})`">
+                <i class="fa-solid fa-palette"></i>
+              </span>
+              <span class="truncate" x-text="getActiveThemeObj().name"></span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">10 ธีม</span>
           </button>
 
           <div class="text-[10px] text-slate-400 text-center font-light leading-tight">
@@ -627,23 +977,15 @@
         <!-- HEADER RIGHT ACTIONS -->
         <div class="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
           
-          <!-- THEME TOGGLE BUTTON -->
-          <button type="button" @click="toggleTheme()" 
-                  :class="theme === 'dark' ? 'border-amber-500/60 bg-slate-900/90 text-amber-300 hover:bg-slate-800 hover:border-amber-400 shadow-sm' : 'border-indigo-300 bg-white text-indigo-600 hover:bg-slate-50 hover:border-indigo-400 shadow-sm'"
-                  class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer" 
-                  :title="theme === 'dark' ? 'เปลี่ยนเป็นธีมสว่าง (Light Mode)' : 'เปลี่ยนเป็นธีมมืด (Dark Mode)'">
-            <template x-if="theme === 'dark'">
-              <span class="flex items-center gap-1.5">
-                <i class="fa-solid fa-sun text-amber-400 text-xs sm:text-sm"></i>
-                <span class="hidden sm:inline">ธีมสว่าง</span>
-              </span>
-            </template>
-            <template x-if="theme === 'light'">
-              <span class="flex items-center gap-1.5">
-                <i class="fa-solid fa-moon text-indigo-500 text-xs sm:text-sm"></i>
-                <span class="hidden sm:inline">ธีมมืด</span>
-              </span>
-            </template>
+          <!-- THEME PICKER BUTTON (10 POPULAR THEMES) -->
+          <button type="button" @click="openThemeModal()" 
+                  class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full border border-slate-700/80 bg-slate-900/90 hover:border-emerald-400 text-slate-200 text-xs font-semibold transition cursor-pointer shadow-sm" 
+                  title="เลือกธีมและสีสันหน้าต่าง (10 ธีมยอดนิยม)">
+            <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] text-white shrink-0" :style="`background: linear-gradient(135deg, ${getActiveThemeObj().accent}, ${getActiveThemeObj().accent2 || getActiveThemeObj().accent})`">
+              <i class="fa-solid fa-palette"></i>
+            </span>
+            <span class="hidden sm:inline truncate max-w-[120px]" x-text="getActiveThemeObj().name"></span>
+            <span class="hidden md:inline text-[10px] opacity-75">▼</span>
           </button>
 
           <!-- DATABASE CONNECTION PILL -->
@@ -5662,6 +6004,114 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 9: THEME PICKER (เลือกธีมและสีสันหน้าต่าง 10 ธีมยอดนิยม) ==================== -->
+  <div x-show="showThemeModal" @click.self="showThemeModal = false" @keydown.escape.window="showThemeModal = false" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[1040] flex items-center justify-center p-2.5 sm:p-4 overflow-hidden" x-cloak>
+    <div class="theme-picker-shell p-3.5 sm:p-6 rounded-3xl w-full max-w-[calc(100vw-1.25rem)] sm:max-w-4xl min-w-0 shadow-2xl border space-y-3.5 sm:space-y-4 max-h-[92dvh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3.5 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white text-lg shrink-0 shadow-lg" style="background: linear-gradient(135deg, #10b981, #06b6d4, #6366f1);">
+            <i class="fa-solid fa-palette"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="tp-title text-sm sm:text-base font-bold truncate">เลือกธีมและสีสันหน้าต่าง (10 ธีมยอดนิยม)</h3>
+            <p class="tp-sub text-[11px] sm:text-xs truncate">เปลี่ยนโทนสีได้ทันทีแบบเรียลไทม์ พร้อมจดจำธีมที่คุณเลือกไว้อัตโนมัติ</p>
+          </div>
+        </div>
+        <button type="button" @click="showThemeModal = false" class="w-9 h-9 rounded-xl flex items-center justify-center transition shrink-0" style="background:#1e293b; color:#cbd5e1;" title="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-1.5 flex-wrap shrink-0 text-[11px]">
+        <button type="button" @click="themeCategoryFilter = 'all'"
+                :style="themeCategoryFilter === 'all' ? 'background:#10b981;color:#ffffff;border-color:#10b981;' : 'background:#111827;color:#94a3b8;border-color:#1e293b;'"
+                class="px-3 py-1.5 rounded-xl border font-semibold transition">ทั้งหมด (10)</button>
+        <button type="button" @click="themeCategoryFilter = 'dark'"
+                :style="themeCategoryFilter === 'dark' ? 'background:#6366f1;color:#ffffff;border-color:#6366f1;' : 'background:#111827;color:#94a3b8;border-color:#1e293b;'"
+                class="px-3 py-1.5 rounded-xl border font-semibold transition">โหมดมืด (5)</button>
+        <button type="button" @click="themeCategoryFilter = 'hybrid'"
+                :style="themeCategoryFilter === 'hybrid' ? 'background:#0ea5e9;color:#ffffff;border-color:#0ea5e9;' : 'background:#111827;color:#94a3b8;border-color:#1e293b;'"
+                class="px-3 py-1.5 rounded-xl border font-semibold transition">ไฮบริด แถบเข้ม-พื้นสว่าง (3)</button>
+        <button type="button" @click="themeCategoryFilter = 'light'"
+                :style="themeCategoryFilter === 'light' ? 'background:#059669;color:#ffffff;border-color:#059669;' : 'background:#111827;color:#94a3b8;border-color:#1e293b;'"
+                class="px-3 py-1.5 rounded-xl border font-semibold transition">โหมดสว่างทั้งหมด (2)</button>
+      </div>
+
+      <!-- 10 Visual Preview Cards Grid -->
+      <div class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <template x-for="t in getFilteredThemePresets()" :key="t.id">
+          <button type="button" @click="selectTheme(t.id)"
+                  :style="activeThemeId === t.id ? `border: 2px solid ${t.accent}; box-shadow: 0 0 0 3px ${t.accent}28, 0 12px 24px -8px rgba(0,0,0,0.5);` : 'border: 1px solid #1e293b;'"
+                  class="theme-card-box relative text-left rounded-2xl p-3 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer flex flex-col gap-2.5 group">
+
+            <!-- Mini Dashboard Wireframe Preview (isolated inline colors!) -->
+            <div class="w-full h-24 rounded-xl overflow-hidden flex border" :style="`background: ${t.preview.canvas}; border-color: ${t.preview.frameBorder};`">
+              <!-- Mini Sidebar -->
+              <div class="w-[24%] h-full p-2 flex flex-col gap-1.5 shrink-0" :style="`background: ${t.preview.sidebar};`">
+                <div class="w-5 h-5 rounded-md mx-auto mb-0.5" :style="`background: ${t.accent};`"></div>
+                <div class="h-1.5 rounded-full w-full" :style="`background: ${t.preview.nav1};`"></div>
+                <div class="h-1.5 rounded-full w-4/5" :style="`background: ${t.preview.nav2};`"></div>
+                <div class="h-1.5 rounded-full w-3/4" :style="`background: ${t.preview.nav3};`"></div>
+              </div>
+              <!-- Mini Main Workspace -->
+              <div class="flex-1 p-2 flex flex-col gap-1.5 min-w-0">
+                <!-- Mini Hero Banner -->
+                <div class="h-7 rounded-lg px-2 flex items-center justify-between" :style="`background: ${t.preview.banner};`">
+                  <div class="h-1.5 w-14 rounded-full" style="background: rgba(255,255,255,0.85);"></div>
+                  <div class="h-2.5 w-5 rounded-md" style="background: rgba(255,255,255,0.9);"></div>
+                </div>
+                <!-- Mini 3 Stat Cards -->
+                <div class="flex-1 grid grid-cols-3 gap-1.5">
+                  <div class="rounded-lg p-1.5 flex flex-col justify-between border-t-2" :style="`background: ${t.preview.card}; border-top-color: ${t.preview.c1};`">
+                    <div class="w-2.5 h-2.5 rounded" :style="`background: ${t.preview.c1};`"></div>
+                    <div class="h-1 w-3/4 rounded-full" :style="`background: ${t.preview.line};`"></div>
+                  </div>
+                  <div class="rounded-lg p-1.5 flex flex-col justify-between border-t-2" :style="`background: ${t.preview.card}; border-top-color: ${t.preview.c2};`">
+                    <div class="w-2.5 h-2.5 rounded" :style="`background: ${t.preview.c2};`"></div>
+                    <div class="h-1 w-3/4 rounded-full" :style="`background: ${t.preview.line};`"></div>
+                  </div>
+                  <div class="rounded-lg p-1.5 flex flex-col justify-between border-t-2" :style="`background: ${t.preview.card}; border-top-color: ${t.preview.c3};`">
+                    <div class="w-2.5 h-2.5 rounded" :style="`background: ${t.preview.c3};`"></div>
+                    <div class="h-1 w-3/4 rounded-full" :style="`background: ${t.preview.line};`"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Theme Title, Badge & Description -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="tp-title text-xs font-bold truncate" x-text="t.name"></span>
+                  <span class="tp-badge text-[9px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0" x-text="t.badge"></span>
+                </div>
+                <p class="tp-sub text-[10px] leading-snug mt-1 pr-7" x-text="t.desc"></p>
+              </div>
+            </div>
+
+            <!-- Active Selected Checkmark Badge -->
+            <div x-show="activeThemeId === t.id" class="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] shadow-lg" :style="`background: ${t.accent};`" x-cloak>
+              <i class="fa-solid fa-check"></i>
+            </div>
+          </button>
+        </template>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between gap-2 border-t border-slate-800 pt-3 shrink-0 flex-wrap">
+        <div class="tp-sub text-[11px] flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>
+          <span>ทุกธีมปรับสีกราฟ ปุ่ม และรายการค้นหาให้คมชัดอัตโนมัติ</span>
+        </div>
+        <button type="button" @click="showThemeModal = false" class="px-5 py-2 rounded-xl text-xs font-bold text-white transition shadow-lg cursor-pointer" :style="`background: ${getActiveThemeObj().accent};`">
+          เสร็จสิ้น
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==================== THAILAND TIMEZONE (Asia/Bangkok, UTC+7 Fixed) & CORE HELPERS ====================
     const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -5848,7 +6298,137 @@
           infectious_disposal_history: false,
           infectious_hazardous_waste: false
         },
-        theme: safeStorage.get('hospital_waste_theme', 'dark') || 'dark',
+        theme: 'dark',
+        activeThemeId: (() => {
+          const raw = safeStorage.get('hospital_waste_theme', 'midnight-emerald') || 'midnight-emerald';
+          if (raw === 'dark') return 'midnight-emerald';
+          if (raw === 'light') return 'apple-frost';
+          return raw;
+        })(),
+        showThemeModal: false,
+        themeCategoryFilter: 'all',
+        themePresets: [
+          {
+            id: 'midnight-emerald',
+            name: 'Midnight Emerald',
+            badge: 'ดั้งเดิม • มืด',
+            category: 'dark',
+            isDark: true,
+            darkSidebar: true,
+            accent: '#10b981',
+            accent2: '#06b6d4',
+            desc: 'ธีมมืดเขียวมรกตดั้งเดิม ถนอมสายตายามค่ำคืน คมชัดสบายตา',
+            preview: { canvas: '#090d16', frameBorder: '#1e293b', sidebar: '#0d1322', card: '#0f172a', banner: 'linear-gradient(90deg, #065f46, #0284c7)', nav1: '#10b981', nav2: '#d97706', nav3: '#6366f1', c1: '#10b981', c2: '#06b6d4', c3: '#f59e0b', line: '#334155' }
+          },
+          {
+            id: 'env-portal',
+            name: 'Env & Safety Portal',
+            badge: 'แนะนำ • ยอดนิยม',
+            category: 'hybrid',
+            isDark: false,
+            darkSidebar: true,
+            accent: '#0d9488',
+            accent2: '#2563eb',
+            desc: 'แถบข้างเข้ม พื้นหลังสว่างสะอาดตา สไตล์องค์กรสมัยใหม่',
+            preview: { canvas: '#f1f6f8', frameBorder: '#cbd5e1', sidebar: '#06202b', card: '#ffffff', banner: 'linear-gradient(90deg, #0f766e, #2563eb)', nav1: '#14b8a6', nav2: '#f97316', nav3: '#3b82f6', c1: '#10b981', c2: '#06b6d4', c3: '#f97316', line: '#cbd5e1' }
+          },
+          {
+            id: 'ocean-sky',
+            name: 'Ocean Sky Portal',
+            badge: 'สว่าง • ฟ้าสดใส',
+            category: 'hybrid',
+            isDark: false,
+            darkSidebar: true,
+            accent: '#0284c7',
+            accent2: '#06b6d4',
+            desc: 'โทนฟ้า-น้ำเงินคลีน แถบข้างเนวี่เข้ม หรูหราทันสมัยสบายตา',
+            preview: { canvas: '#eff6ff', frameBorder: '#bfdbfe', sidebar: '#0b1e3b', card: '#ffffff', banner: 'linear-gradient(90deg, #1d4ed8, #06b6d4)', nav1: '#0284c7', nav2: '#0ea5e9', nav3: '#6366f1', c1: '#0284c7', c2: '#3b82f6', c3: '#06b6d4', line: '#cbd5e1' }
+          },
+          {
+            id: 'eco-mint',
+            name: 'Eco Mint Nature',
+            badge: 'สว่างทั้งหมด',
+            category: 'light',
+            isDark: false,
+            darkSidebar: false,
+            accent: '#059669',
+            accent2: '#10b981',
+            desc: 'สว่างสดชื่นทั้งหน้าจอ โทนเขียวมิ้นต์รักษ์โลก GREEN Hospital',
+            preview: { canvas: '#f2fbf6', frameBorder: '#bbf7d0', sidebar: '#e6f7ee', card: '#ffffff', banner: 'linear-gradient(90deg, #047857, #10b981)', nav1: '#10b981', nav2: '#84cc16', nav3: '#38bdf8', c1: '#059669', c2: '#10b981', c3: '#84cc16', line: '#bbf7d0' }
+          },
+          {
+            id: 'apple-frost',
+            name: 'Clean Minimalist',
+            badge: 'สว่าง • มินิมอล',
+            category: 'light',
+            isDark: false,
+            darkSidebar: false,
+            accent: '#2563eb',
+            accent2: '#60a5fa',
+            desc: 'สไตล์ Apple & Notion สะอาดตาเรียบหรู อ่านข้อมูลชัดทั้งวัน',
+            preview: { canvas: '#f5f7fb', frameBorder: '#e2e8f0', sidebar: '#ffffff', card: '#ffffff', banner: 'linear-gradient(90deg, #2563eb, #38bdf8)', nav1: '#2563eb', nav2: '#94a3b8', nav3: '#cbd5e1', c1: '#2563eb', c2: '#10b981', c3: '#f59e0b', line: '#e2e8f0' }
+          },
+          {
+            id: 'sunset-blossom',
+            name: 'Sunset Blossom',
+            badge: 'สว่าง • สีสันสดใส',
+            category: 'hybrid',
+            isDark: false,
+            darkSidebar: true,
+            accent: '#ec4899',
+            accent2: '#f97316',
+            desc: 'สีสันสดใส ม่วง-ชมพู-ส้มพีช มีชีวิตชีวา น่าใช้งาน',
+            preview: { canvas: '#fdf5fa', frameBorder: '#fbcfe8', sidebar: '#221035', card: '#ffffff', banner: 'linear-gradient(90deg, #9333ea, #ec4899, #f97316)', nav1: '#ec4899', nav2: '#f97316', nav3: '#14b8a6', c1: '#a855f7', c2: '#ec4899', c3: '#f97316', line: '#f3d0e4' }
+          },
+          {
+            id: 'royal-aurora',
+            name: 'Royal Aurora Dark',
+            badge: 'โหมดมืด • นีออน',
+            category: 'dark',
+            isDark: true,
+            darkSidebar: true,
+            accent: '#8b5cf6',
+            accent2: '#06b6d4',
+            desc: 'ธีมมืดพรีเมียม ม่วงอินดิโก้-ฟ้านีออนสุดล้ำ สไตล์โมเดิร์น',
+            preview: { canvas: '#080616', frameBorder: '#2a2254', sidebar: '#0e0a22', card: '#120f29', banner: 'linear-gradient(90deg, #6d28d9, #2563eb, #06b6d4)', nav1: '#a78bfa', nav2: '#38bdf8', nav3: '#f472b6', c1: '#8b5cf6', c2: '#3b82f6', c3: '#06b6d4', line: '#3b336b' }
+          },
+          {
+            id: 'catppuccin-mocha',
+            name: 'Catppuccin Mocha',
+            badge: 'ยอดฮิต • ถนอมตา',
+            category: 'dark',
+            isDark: true,
+            darkSidebar: true,
+            accent: '#cba6f7',
+            accent2: '#89b4fa',
+            desc: 'โทนพาสเทลมืดยอดนิยมอันดับ 1 ทั่วโลก นุ่มนวลไม่แสบตา',
+            preview: { canvas: '#181825', frameBorder: '#313244', sidebar: '#11111b', card: '#1e1e2e', banner: 'linear-gradient(90deg, #cba6f7, #89b4fa)', nav1: '#cba6f7', nav2: '#a6e3a1', nav3: '#fab387', c1: '#cba6f7', c2: '#89b4fa', c3: '#a6e3a1', line: '#45475a' }
+          },
+          {
+            id: 'nord-arctic',
+            name: 'Nord Arctic Night',
+            badge: 'สแกนดิเนเวีย',
+            category: 'dark',
+            isDark: true,
+            darkSidebar: true,
+            accent: '#88c0d0',
+            accent2: '#5e81ac',
+            desc: 'โทนน้ำเงินนอร์ดิกสุขุมนุ่มลึก ลดแสงจ้า ทำงานนานไม่ล้าตา',
+            preview: { canvas: '#242933', frameBorder: '#434c5e', sidebar: '#222731', card: '#2e3440', banner: 'linear-gradient(90deg, #5e81ac, #88c0d0)', nav1: '#88c0d0', nav2: '#a3be8c', nav3: '#ebcb8b', c1: '#88c0d0', c2: '#81a1c1', c3: '#a3be8c', line: '#4c566a' }
+          },
+          {
+            id: 'luxury-obsidian',
+            name: 'Obsidian Gold',
+            badge: 'พรีเมียม • ทอง',
+            category: 'dark',
+            isDark: true,
+            darkSidebar: true,
+            accent: '#f59e0b',
+            accent2: '#fbbf24',
+            desc: 'ธีมดำสนิทตัดทองหรูหรา คมเข้มระดับผู้บริหาร ประหยัดจอ OLED',
+            preview: { canvas: '#09090b', frameBorder: '#27272a', sidebar: '#0d0d10', card: '#141418', banner: 'linear-gradient(90deg, #b45309, #f59e0b)', nav1: '#f59e0b', nav2: '#fbbf24', nav3: '#71717a', c1: '#f59e0b', c2: '#fbbf24', c3: '#34d399', line: '#3f3f46' }
+          }
+        ],
         sidebarOpen: false,        // Mobile/Tablet Drawer Toggle
         sidebarCollapsed: false,   // Desktop Sidebar Collapse Toggle
         mobileFiltersOpen: false,  // Collapsible Filter Bar on Mobile
@@ -7301,36 +7881,72 @@
           }
         },
 
+        getActiveThemeObj() {
+          return (this.themePresets || []).find(t => t.id === this.activeThemeId) || this.themePresets[0];
+        },
+
+        getFilteredThemePresets() {
+          if (!this.themeCategoryFilter || this.themeCategoryFilter === 'all') return this.themePresets;
+          return this.themePresets.filter(t => t.category === this.themeCategoryFilter);
+        },
+
+        openThemeModal() {
+          this.themeCategoryFilter = 'all';
+          this.showThemeModal = true;
+        },
+
         initTheme() {
-          const savedTheme = safeStorage.get('hospital_waste_theme');
-          if (savedTheme === 'light' || savedTheme === 'dark') {
-            this.theme = savedTheme;
-          } else {
-            this.theme = 'dark';
-          }
+          const saved = safeStorage.get('hospital_waste_theme', 'midnight-emerald') || 'midnight-emerald';
+          const mappedId = saved === 'dark' ? 'midnight-emerald' : (saved === 'light' ? 'apple-frost' : saved);
+          const found = (this.themePresets || []).find(t => t.id === mappedId);
+          this.activeThemeId = found ? found.id : 'midnight-emerald';
+          this.theme = (found ? found.isDark : true) ? 'dark' : 'light';
           this.applyThemeToDom();
+        },
+
+        selectTheme(themeId, silent = false) {
+          const found = (this.themePresets || []).find(t => t.id === themeId);
+          if (!found) return;
+          this.activeThemeId = found.id;
+          this.theme = found.isDark ? 'dark' : 'light';
+          safeStorage.set('hospital_waste_theme', found.id);
+          this.applyThemeToDom();
+          this.scheduleDrawCharts();
+          if (!silent) {
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: `เปลี่ยนธีมเป็น "${found.name}"`,
+              timer: 1200,
+              showConfirmButton: false,
+              returnFocus: false
+            });
+          }
         },
 
         toggleTheme() {
-          this.theme = this.theme === 'dark' ? 'light' : 'dark';
-          safeStorage.set('hospital_waste_theme', this.theme);
-          this.applyThemeToDom();
-          this.scheduleDrawCharts();
-          Swal.fire({
-            title: this.theme === 'dark' ? 'เปลี่ยนเป็นธีมมืด (Dark)' : 'เปลี่ยนเป็นธีมสว่าง (Light)',
-            icon: 'success',
-            timer: 700,
-            showConfirmButton: false
-          });
+          this.openThemeModal();
         },
 
         applyThemeToDom() {
-          const isDark = this.theme === 'dark';
+          const tObj = this.getActiveThemeObj();
+          const isDark = tObj ? tObj.isDark : (this.theme === 'dark');
+          const isHybridDarkSidebar = Boolean(tObj && !tObj.isDark && tObj.darkSidebar);
+          this.theme = isDark ? 'dark' : 'light';
+
+          document.documentElement.setAttribute('data-theme', tObj ? tObj.id : 'midnight-emerald');
+          if (isHybridDarkSidebar) {
+            document.documentElement.setAttribute('data-sidebar-dark', 'true');
+          } else {
+            document.documentElement.removeAttribute('data-sidebar-dark');
+          }
+
           document.documentElement.classList.toggle('dark', isDark);
           document.documentElement.classList.toggle('light-theme', !isDark);
           document.body.classList.toggle('light-theme', !isDark);
 
-          if (typeof Chart !== 'undefined') {
+          if (typeof Chart !== 'undefined' && Chart.defaults) {
             Chart.defaults.color = isDark ? '#94a3b8' : '#475569';
             Chart.defaults.borderColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
           }
